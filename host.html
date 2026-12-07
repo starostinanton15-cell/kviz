@@ -286,6 +286,14 @@ window.VQ_V = '1795449893';
   <div class="su-body">
     <div class="su-side">
       <div class="card">
+        <h4>Свята</h4>
+        <select id="sHol" title="Яке свято зараз" style="margin-bottom:8px"></select>
+        <label class="f" for="sHolName">Назва свята (бачиш лише ти)</label>
+        <input type="text" id="sHolName" maxlength="60">
+        <div class="btns"><button class="sbtn" id="sHolNew">＋ Нове</button><button class="sbtn" id="sHolCopy">⧉ Копія</button><button class="sbtn danger" id="sHolDel">🗑 Видалити</button></div>
+        <p class="su-hint">Кожне свято має свої питання, назву, кольори й фото героя. Обрав — і все підтягнулось.</p>
+      </div>
+      <div class="card">
         <h4>Загальне</h4>
         <label class="f" for="sTitle">Назва квізу (великий заголовок)</label>
         <input type="text" id="sTitle" maxlength="80">
@@ -434,6 +442,14 @@ function fromText(text) {
 let Q = null;
 try { Q = JSON.parse(ls.get(LS_QUIZ)); } catch (e) { Q = null; }
 if (!Q || !Array.isArray(Q.qs)) Q = fromText(quizText());
+Q.pal = Q.pal || 'pink'; Q.time = Q.time || 20;
+/* ---------- Свята: кілька квізів у браузері (vq_lib = [{id,name}], vq_q_<id> = квіз, vq_cur = поточне) ---------- */
+let LIB = []; try { LIB = JSON.parse(ls.get('vq_lib')) || []; } catch (e) { LIB = []; }
+let CUR = ls.get('vq_cur');
+const libSave = () => { ls.set('vq_lib', JSON.stringify(LIB)); ls.set('vq_cur', CUR); };
+if (!LIB.length) { CUR = 'h' + Date.now().toString(36); LIB = [{ id: CUR, name: Q.title || 'Свято' }]; ls.set('vq_q_' + CUR, JSON.stringify(Q)); libSave(); }
+if (!LIB.some(x => x.id === CUR)) { CUR = LIB[0].id; libSave(); }
+{ let q0 = null; try { q0 = JSON.parse(ls.get('vq_q_' + CUR)); } catch (e) {} if (q0 && Array.isArray(q0.qs)) Q = q0; }
 Q.pal = Q.pal || 'pink'; Q.time = Q.time || 20;
 function checkQ(q) {
   const e = [];
@@ -752,6 +768,7 @@ let savedT = null, soonT = null, pickFor = -1;
 function saveQuiz() {
   clearTimeout(soonT);
   try { localStorage.setItem(LS_QUIZ, JSON.stringify(Q)); } catch (e) { toast('Не вдалося зберегти'); }
+  try { localStorage.setItem('vq_q_' + CUR, JSON.stringify(Q)); } catch (e) {}
   G.title = Q.title; G.greet = Q.greet; G.pal = Q.pal; if (G.phase === 'lobby') G.qs = gameQs(); save();
   const sv = $('#suSaved'); sv.classList.add('on'); clearTimeout(savedT); savedT = setTimeout(() => sv.classList.remove('on'), 1500);
   publishSoon();
@@ -772,7 +789,7 @@ function buildSetup() {
   $('#sTime b').textContent = Q.time + ' сек';
   document.querySelectorAll('.pal').forEach(b => b.classList.toggle('on', b.dataset.pal === Q.pal && G.theme === 'glass'));
   $('#sTheme').innerHTML = Object.entries(VQ.THEMES).map(([k, t]) => `<option value="${k}" ${k === G.theme ? 'selected' : ''}>Стиль: ${esc(t.name)}${k === 'glass' ? ' (основний)' : ''}</option>`).join('');
-  heroPrev(); buildList();
+  heroPrev(); buildList(); buildHol();
 }
 function heroPrev() { const src = heroSrc(); $('#sHeroPrev').innerHTML = src ? `<img src="${esc(src)}" alt="">` : '<span>Без фото</span>'; }
 const touched = q => !!(q.q.trim() || q.a.some(x => x.trim()));
@@ -976,16 +993,62 @@ $('#fImport').onchange = async e => {
   saveQuiz(); buildSetup(); toast('Відкрито');
 };
 
-/* Готовий квіз за посиланням: host.html?load=<назва> бере quizzes/<назва>.kviz.json */
+/* ---------- Свята: перемикання, нове, копія, видалення ---------- */
+function buildHol() {
+  $('#sHol').innerHTML = LIB.map(x => `<option value="${esc(x.id)}" ${x.id === CUR ? 'selected' : ''}>${esc(x.name || 'Без назви')}</option>`).join('');
+  const cur = LIB.find(x => x.id === CUR); $('#sHolName').value = cur ? cur.name : '';
+  $('#sHolDel').disabled = LIB.length < 2;
+}
+async function stashHero() { const hv = ls.get(LS_HERO) || ''; IMGS.set('hero-' + CUR, hv); await IDB.put('hero-' + CUR, hv).catch(() => {}); }
+function loadHero(id) {
+  const hv = IMGS.get('hero-' + id);
+  if (hv) ls.set(LS_HERO, hv); else { try { localStorage.removeItem(LS_HERO); } catch (e) {} }
+}
+async function switchHol(id, data) {
+  if (id === CUR && !data) return;
+  saveQuiz(); await stashHero();
+  CUR = id; libSave();
+  let q = data || null; if (!q) { try { q = JSON.parse(ls.get('vq_q_' + id)); } catch (e) {} }
+  if (!q || !Array.isArray(q.qs)) q = { title: 'Квіз', greet: '', time: 20, pal: Q.pal, qs: [blankQ()] };
+  Q = { title: q.title || 'Квіз', greet: q.greet || '', time: q.time || 20, pal: q.pal || 'pink', qs: q.qs.map(x => Object.assign(blankQ(), x)) };
+  if (data && data.hero) { IMGS.set('hero-' + id, data.hero); await IDB.put('hero-' + id, data.hero).catch(() => {}); }
+  loadHero(id);
+  saveQuiz(); applyPal && applyPal(); buildSetup();
+  const cur = LIB.find(x => x.id === CUR); toast('Свято: ' + (cur ? cur.name : Q.title));
+}
+$('#sHol').onchange = e => switchHol(e.target.value);
+$('#sHolName').oninput = e => { const cur = LIB.find(x => x.id === CUR); if (cur) { cur.name = e.target.value; libSave(); const o = $('#sHol').selectedOptions[0]; if (o) o.textContent = e.target.value || 'Без назви'; } };
+$('#sHolNew').onclick = () => { const id = 'h' + Date.now().toString(36); LIB.unshift({ id, name: 'Нове свято' }); switchHol(id, { title: 'Хто знає героя свята найкраще?', greet: '', time: 20, pal: Q.pal, qs: [blankQ()] }); setTimeout(() => $('#sHolName').select(), 50); };
+$('#sHolCopy').onclick = () => { const cur = LIB.find(x => x.id === CUR), id = 'h' + Date.now().toString(36); LIB.unshift({ id, name: (cur ? cur.name : 'Свято') + ' (копія)' }); switchHol(id, Object.assign(JSON.parse(JSON.stringify(Q)), { hero: ls.get(LS_HERO) || '' })); };
+$('#sHolDel').onclick = async () => {
+  if (LIB.length < 2) return; const cur = LIB.find(x => x.id === CUR);
+  if (!confirm('Видалити свято «' + (cur ? cur.name : '') + '» з усіма питаннями?')) return;
+  const gone = CUR; LIB = LIB.filter(x => x.id !== gone);
+  try { localStorage.removeItem('vq_q_' + gone); } catch (e) {} IMGS.delete('hero-' + gone); IDB.del('hero-' + gone).catch(() => {});
+  if (gone.startsWith('site-')) { let rm = []; try { rm = JSON.parse(ls.get('vq_site_rm')) || []; } catch (e) {} rm.push(gone); ls.set('vq_site_rm', JSON.stringify(rm)); }
+  CUR = LIB[0].id; libSave();
+  let q = null; try { q = JSON.parse(ls.get('vq_q_' + CUR)); } catch (e) {}
+  if (q && Array.isArray(q.qs)) Q = { title: q.title, greet: q.greet || '', time: q.time || 20, pal: q.pal || 'pink', qs: q.qs.map(x => Object.assign(blankQ(), x)) };
+  loadHero(CUR); saveQuiz(); buildSetup(); toast('Видалено');
+};
+/* Свята, які я готую на сайті (quizzes/index.json): самі з'являються у списку. ?load=<назва> одразу відкриває. */
 (async () => {
-  const name = VQ.params.get('load'); if (!name || !/^[\w-]+$/.test(name)) return;
-  try {
-    const d = await fetch('quizzes/' + name + '.kviz.json?v=' + Date.now()).then(r => { if (!r.ok) throw 0; return r.json(); });
-    for (const [id, url] of Object.entries(d.imgs || {})) { IMGS.set(id, url); await IDB.put(id, url).catch(() => {}); }
-    Q = { title: d.title || 'Квіз', greet: d.greet || '', time: d.time || 20, pal: d.pal || Q.pal, qs: d.qs.map(q => Object.assign(blankQ(), q)) };
-    saveQuiz(); buildSetup(); toast('Завантажено: ' + Q.title + ' (' + Q.qs.length + ' пит.)');
-  } catch (e) { toast('Не знайшов квіз «' + name + '»'); }
-  const u = new URL(location.href); u.searchParams.delete('load'); history.replaceState(null, '', u);
+  let list = []; try { list = await fetch('quizzes/index.json?v=' + Date.now()).then(r => r.ok ? r.json() : []); } catch (e) {}
+  let rm = []; try { rm = JSON.parse(ls.get('vq_site_rm')) || []; } catch (e) {}
+  const want = VQ.params.get('load');
+  for (const it of list) {
+    const id = 'site-' + it.id;
+    if (LIB.some(x => x.id === id) && it.id !== want) continue;
+    if (rm.includes(id) && it.id !== want) continue;
+    try {
+      const d = await fetch('quizzes/' + it.id + '.kviz.json?v=' + Date.now()).then(r => { if (!r.ok) throw 0; return r.json(); });
+      for (const [k, url] of Object.entries(d.imgs || {})) { IMGS.set(k, url); await IDB.put(k, url).catch(() => {}); }
+      if (!LIB.some(x => x.id === id)) { LIB.unshift({ id, name: it.name || d.title }); ls.set('vq_q_' + id, JSON.stringify(d)); if (d.hero) { IMGS.set('hero-' + id, d.hero); IDB.put('hero-' + id, d.hero).catch(() => {}); } libSave(); }
+      if (it.id === want) await switchHol(id);
+    } catch (e) {}
+  }
+  if (want) { const u = new URL(location.href); u.searchParams.delete('load'); history.replaceState(null, '', u); }
+  buildHol();
 })();
 
 /* Вставити списком (старий текстовий формат) */
