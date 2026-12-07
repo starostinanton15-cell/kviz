@@ -976,6 +976,18 @@ $('#fImport').onchange = async e => {
   saveQuiz(); buildSetup(); toast('Відкрито');
 };
 
+/* Готовий квіз за посиланням: host.html?load=<назва> бере quizzes/<назва>.kviz.json */
+(async () => {
+  const name = VQ.params.get('load'); if (!name || !/^[\w-]+$/.test(name)) return;
+  try {
+    const d = await fetch('quizzes/' + name + '.kviz.json?v=' + Date.now()).then(r => { if (!r.ok) throw 0; return r.json(); });
+    for (const [id, url] of Object.entries(d.imgs || {})) { IMGS.set(id, url); await IDB.put(id, url).catch(() => {}); }
+    Q = { title: d.title || 'Квіз', greet: d.greet || '', time: d.time || 20, pal: d.pal || Q.pal, qs: d.qs.map(q => Object.assign(blankQ(), q)) };
+    saveQuiz(); buildSetup(); toast('Завантажено: ' + Q.title + ' (' + Q.qs.length + ' пит.)');
+  } catch (e) { toast('Не знайшов квіз «' + name + '»'); }
+  const u = new URL(location.href); u.searchParams.delete('load'); history.replaceState(null, '', u);
+})();
+
 /* Вставити списком (старий текстовий формат) */
 function edCheck() {
   const { quiz, errs } = parseQuiz(edText.value), st = $('#edStatus');
