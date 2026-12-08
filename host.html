@@ -25,11 +25,11 @@
   .tline i { display: block; height: 100%; width: 100%; background: var(--gold); transform-origin: left; }
   .stage { position: relative; }
   .bottom { position: relative; z-index: 2; }
-  .hero { position: relative; left: 3.5vw; align-self: stretch; height: 100%; min-height: 0; width: var(--hw, 26vw); pointer-events: none; z-index: 1; }
+  .hero { position: relative; left: calc(3.5vw + var(--hx, 0) * 1vw); align-self: stretch; height: 100%; min-height: 0; width: var(--hw, 26vw); pointer-events: none; z-index: 1; }
   .hero img.main { position: absolute; right: 0; bottom: calc(-1 * var(--hb, 0px)); height: var(--hh, 100%); width: auto; max-width: none; display: block; filter: drop-shadow(0 20px 40px rgba(40,20,90,.25)); animation: heroIn 1.1s cubic-bezier(.2,.9,.3,1.1) both, heroBob 6s ease-in-out 1.2s infinite; transform-origin: bottom center; }
   @keyframes heroIn { from { transform: translateY(40%) scale(.9); opacity: 0; } }
   @keyframes heroBob { 50% { translate: 0 -8px; } }
-  .bubble { position: absolute; right: calc(94% + 3vmin); top: 1vh; z-index: 2; width: max-content; max-width: min(24vw, 460px); padding: 2vmin 2.6vmin; border-radius: 3vmin; font-size: 2.4vmin; font-weight: 700; line-height: 1.3;
+  .bubble { position: absolute; right: calc(94% + 3vmin - var(--bx, 0) * 1vw); top: calc(1vh + var(--by, 0) * 1vh); z-index: 2; width: max-content; max-width: min(24vw, 460px); padding: 2vmin 2.6vmin; border-radius: 3vmin; font-size: 2.4vmin; font-weight: 700; line-height: 1.3;
     background: #fff; color: #1d1b3a; box-shadow: 0 1.6vmin 4vmin rgba(60,40,140,.18), 0 .3vmin .8vmin rgba(60,40,140,.08);
     transform-origin: 100% 70%; animation: bubIn .9s cubic-bezier(.2,1.5,.4,1) 1s both, bubFloat 7.3s ease-in-out 2.2s infinite; }
   /* бульбашка пливе сама по собі, але лише вгору-вліво, від обличчя */
@@ -113,6 +113,7 @@
 
   /* Налаштування (бачить лише ведучий) */
   .setup { position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; background: rgba(246,243,255,.62); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); color: #1d1b3a; font-size: 15px; letter-spacing: 0; }
+  .setup.peek { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; } .setup.peek * { visibility: hidden; } .setup.peek .hcard, .setup.peek .hcard * { visibility: visible; }
   body[data-pal="blue"] .setup { background: rgba(236,244,255,.66); }
   .setup.on { display: flex; }
   .su-head { display: flex; align-items: center; gap: 16px; padding: 18px 28px 14px; flex-wrap: wrap; }
@@ -181,6 +182,8 @@
   .mini .mg i { border-radius: 3px; background: var(--c); opacity: .8; }
   .szr { display: flex; flex-direction: column; gap: 8px; }
   .szr input[type=range] { width: 180px; accent-color: var(--gold); }
+  .hpos { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; margin-top: 10px; font-size: 13px; }
+  .hpos input { width: 100%; accent-color: var(--gold); } .hpos b { min-width: 3.2em; text-align: right; }
   .qerr { margin: 10px 0 0 50px; color: #d2335a; font-size: 13px; font-weight: 600; }
   .qerr:empty { display: none; }
   .addq { border: 2px dashed #cbc3ee; background: rgba(255,255,255,.55); border-radius: 22px; padding: 18px; font: 700 16px/1 inherit; cursor: pointer; color: var(--gold); flex: none; }
@@ -311,11 +314,18 @@ window.VQ_V = '1795449893';
         <div class="btns"><button class="sbtn" id="sLobbyUp">🎵 Свій трек</button><button class="sbtn" id="sLobbyPlay">▶ Послухати</button></div>
         <select id="sSw" title="Звук переходу між екранами"><option value="2">Свуш 2: з мерехтінням</option><option value="3">Свуш 3: швидкий проліт</option><option value="old">Свуш: старий</option></select>
       </div>
-      <div class="card">
+      <div class="card hcard">
         <h4>Герой свята</h4>
         <div class="heroprev" id="sHeroPrev"></div>
         <div class="btns"><button class="sbtn" id="sHero">📷 Інше фото</button><button class="sbtn" id="sHeroDef">Стандартне</button><button class="sbtn danger" id="sHeroOff">Без фото</button></div>
         <p class="su-hint">Найкраще PNG без фону (вирізана людина).</p>
+        <div class="hpos" id="sHpos">
+          <span>Розмір фото</span><input type="range" min="50" max="150" step="5" data-k="hs"><b></b>
+          <span>Фото ← →</span><input type="range" min="-30" max="20" step="1" data-k="hx"><b></b>
+          <span>Текст ← →</span><input type="range" min="-40" max="40" step="1" data-k="bx"><b></b>
+          <span>Текст ↑ ↓</span><input type="range" min="-5" max="70" step="1" data-k="by"><b></b>
+        </div>
+        <div class="btns"><button class="sbtn" id="sHposPrev">👁 Подивитись</button><button class="sbtn" id="sHposReset">Як було</button></div>
       </div>
       <div class="card">
         <h4>Гра</h4>
@@ -725,13 +735,16 @@ function plural(n) { return n % 10 === 1 && n % 100 !== 11 ? 'гравець' : 
 const LS_HERO = 'vq_hero';
 function heroSrc() { const h = ls.get(LS_HERO); return h === 'none' ? '' : (h || 'hero.webp?v=' + (window.VQ_V || '')); }
 /* Героїня від стрічки до самого низу екрана */
+/* Розмір і положення героя та бульбашки: свої на кожне свято (Q.hs/hx/bx/by), 2026-12-08 */
+const HPOS = { hs: 100, hx: 0, bx: 0, by: 0 };
+function applyHpos(h) { h = h || stage.querySelector('.hero'); if (!h) return; ['hx', 'bx', 'by'].forEach(k => h.style.setProperty('--' + k, Q[k] || 0)); }
 function fitHero() {
   const h = stage.querySelector('.hero'), img = h && h.querySelector('img.main'), lob = stage.querySelector('.lobby');
   if (!h || !img || !lob) return;
   if (!img.naturalWidth) { img.onload = fitHero; return; }
-  const r = lob.getBoundingClientRect(), hh = innerHeight - r.top - innerHeight * .025;
+  const k = (Q.hs || 100) / 100, r = lob.getBoundingClientRect(), hh = (innerHeight - r.top - innerHeight * .025) * k;
   const v = [Math.round(hh) + 'px', Math.round(innerHeight - r.bottom + 4) + 'px', Math.round(Math.min(innerWidth * .4, hh * img.naturalWidth / img.naturalHeight * .82)) + 'px'];
-  if (h.dataset.fit === v.join()) return; h.dataset.fit = v.join(); /* без зайвих перерахунків верстки кожні 1.5 с */
+  applyHpos(h); if (h.dataset.fit === v.join()) return; h.dataset.fit = v.join(); /* без зайвих перерахунків верстки кожні 1.5 с */
   h.style.setProperty('--hh', v[0]); h.style.setProperty('--hb', v[1]); h.style.setProperty('--hw', v[2]);
 }
 addEventListener('resize', () => { if (G.phase === 'lobby') fitHero(); });
@@ -791,7 +804,8 @@ function buildSetup() {
   $('#sTheme').innerHTML = Object.entries(VQ.THEMES).map(([k, t]) => `<option value="${k}" ${k === G.theme ? 'selected' : ''}>Стиль: ${esc(t.name)}${k === 'glass' ? ' (основний)' : ''}</option>`).join('');
   heroPrev(); buildList(); buildHol();
 }
-function heroPrev() { const src = heroSrc(); $('#sHeroPrev').innerHTML = src ? `<img src="${esc(src)}" alt="">` : '<span>Без фото</span>'; }
+function hposUI() { $('#sHpos').querySelectorAll('input').forEach(i => { const k = i.dataset.k, v = Q[k] ?? HPOS[k]; i.value = v; i.nextElementSibling.textContent = k === 'hs' ? v + '%' : (v > 0 ? '+' : '') + v; }); }
+function heroPrev() { hposUI(); const src = heroSrc(); $('#sHeroPrev').innerHTML = src ? `<img src="${esc(src)}" alt="">` : '<span>Без фото</span>'; }
 const touched = q => !!(q.q.trim() || q.a.some(x => x.trim()));
 function qCard(q, i) {
   const img = q.img && IMGS.get(q.img), err = checkQ(q), bad = err.length && touched(q);
@@ -937,6 +951,10 @@ async function pkPick(it) {
 
 /* Бокова панель */
 $('#sTitle').oninput = e => { Q.title = e.target.value.trim() || 'Квіз'; saveQuizSoon(); };
+let peekT; const peek = ms => { $('#setup').classList.add('peek'); clearTimeout(peekT); peekT = setTimeout(() => $('#setup').classList.remove('peek'), ms); };
+$('#sHpos').oninput = e => { const i = e.target; if (!i.dataset.k) return; peek(1500); Q[i.dataset.k] = +i.value; hposUI(); const h = stage.querySelector('.hero'); if (h) { h.dataset.fit = ''; fitHero(); } saveQuizSoon(); };
+$('#sHposReset').onclick = () => { Object.assign(Q, HPOS); hposUI(); const h = stage.querySelector('.hero'); if (h) { h.dataset.fit = ''; fitHero(); } saveQuiz(); };
+$('#sHposPrev').onclick = () => peek(3000);
 $('#sGreet').oninput = e => { Q.greet = e.target.value.trim(); saveQuizSoon(); };
 $('#sTime').onclick = e => { const b = e.target.closest('button'); if (!b) return; Q.time = Math.min(120, Math.max(5, Q.time + +b.dataset.d)); $('#sTime b').textContent = Q.time + ' сек'; saveQuiz(); buildList(); };
 document.querySelectorAll('.pal').forEach(b => b.onclick = () => {
@@ -988,7 +1006,7 @@ $('#fImport').onchange = async e => {
   if (d && Array.isArray(d.qs)) {
     for (const [id, url] of Object.entries(d.imgs || {})) { IMGS.set(id, url); await IDB.put(id, url).catch(() => {}); }
     if (d.hero) ls.set(LS_HERO, d.hero);
-    Q = { title: d.title || 'Квіз', greet: d.greet || '', time: d.time || 20, pal: d.pal || Q.pal, qs: d.qs.map(q => Object.assign(blankQ(), q)) };
+    Q = { title: d.title || 'Квіз', greet: d.greet || '', time: d.time || 20, pal: d.pal || Q.pal, hs: d.hs, hx: d.hx, bx: d.bx, by: d.by, qs: d.qs.map(q => Object.assign(blankQ(), q)) };
   } else { const p = fromText(text); p.pal = Q.pal; Q = p; }
   saveQuiz(); buildSetup(); toast('Відкрито');
 };
@@ -1010,7 +1028,7 @@ async function switchHol(id, data) {
   CUR = id; libSave();
   let q = data || null; if (!q) { try { q = JSON.parse(ls.get('vq_q_' + id)); } catch (e) {} }
   if (!q || !Array.isArray(q.qs)) q = { title: 'Квіз', greet: '', time: 20, pal: Q.pal, qs: [blankQ()] };
-  Q = { title: q.title || 'Квіз', greet: q.greet || '', time: q.time || 20, pal: q.pal || 'pink', qs: q.qs.map(x => Object.assign(blankQ(), x)) };
+  Q = { title: q.title || 'Квіз', greet: q.greet || '', time: q.time || 20, pal: q.pal || 'pink', hs: q.hs, hx: q.hx, bx: q.bx, by: q.by, qs: q.qs.map(x => Object.assign(blankQ(), x)) };
   if (data && data.hero) { IMGS.set('hero-' + id, data.hero); await IDB.put('hero-' + id, data.hero).catch(() => {}); }
   loadHero(id);
   saveQuiz(); applyPal && applyPal(); buildSetup();
