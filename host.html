@@ -643,7 +643,7 @@ const FT = (f, d) => { const t = setTimeout(() => { if (G.phase === 'final') f()
 function drawInner() {
   finT.forEach(clearTimeout); finT = [];
   if (G.phase !== 'lobby') stage.classList.remove('has-hero');
-  const cq = G.qs[G.qi]; stage.classList.toggle('haspic', !!(cq && cq.img && IMGS.get(cq.img) && ['question', 'reveal'].includes(G.phase)));
+  const cq = G.qs[G.qi]; stage.classList.toggle('haspic', !!(cq && cq.img && IMGS.get(cq.img) && G.phase === 'question')); /* на розкритті фото ховаємо і показуємо стовпчики, як на звичайних питаннях (Антон, 2026-12-08) */
   clearInterval(tick); bottom.innerHTML = '';
   const ph = G.phase, q = G.qs[G.qi];
   if (ph === 'lobby') {
@@ -671,7 +671,7 @@ function drawInner() {
     return;
   }
   if (ph === 'question' || ph === 'reveal') {
-    const rev = ph === 'reveal', c = counts(), mx = Math.max(1, ...c), pic = q.img && IMGS.get(q.img);
+    const rev = ph === 'reveal', c = counts(), mx = Math.max(1, ...c), pic = !rev && q.img && IMGS.get(q.img);
     stage.innerHTML = `<div class="bignum">${String(G.qi + 1).padStart(2, '0')}</div><div class="qhead ${rev ? '' : 'pop'}">${esc(q.q)}</div>${rev ? '' : '<div class="tline"><i id="tl"></i></div>'}
       <div class="qmid"><div class="qinfo"><b>${String(G.qi + 1).padStart(2, '0')}</b><span>із ${String(G.qs.length).padStart(2, '0')}</span><div class="pips">${G.qs.map((_, k) => `<i class="${k < G.qi ? 'done' : k === G.qi ? 'cur' : ''}"></i>`).join('')}</div></div>${rev ? '' : `<div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle class="ttrack" cx="50" cy="50" r="44" stroke="rgba(255,255,255,.12)"/><circle id="tcirc" class="tprog" cx="50" cy="50" r="44" stroke="var(--gold)" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><div class="tn" id="tn">${q.t}</div></div>`}
         ${pic ? `<div class="qpic" style="--isz:${q.isz || 80}"><img src="${pic}" alt=""></div>` : ''}${rev && !pic ? `<div class="bars">${q.a.map((_, i) => `<div class="bar ${i === q.c ? '' : 'dim'}"><b>${c[i]}</b><i class="ans${i}" data-h="${Math.max(4, c[i] / mx * 100)}"></i></div>`).join('')}</div>` : ''}
