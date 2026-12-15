@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Звуки · Як звуть Діда?</title>
+<style>body{margin:0;font:17px/1.4 system-ui,sans-serif;background:#0a1534;color:#fff;padding:24px}h1{font-size:22px;margin:0 0 18px}
+.r{background:#14224a;border-radius:16px;padding:14px 16px;margin:0 0 12px}.r b{display:block;margin-bottom:10px}
+.v{display:flex;gap:10px;flex-wrap:wrap}button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 20px;background:#e3262e;color:#fff;cursor:pointer;min-width:64px}button.on{background:#2fae5b}</style></head><body>
+<h1>Звуки для «Як звуть Діда?» — натисни, щоб послухати</h1>
+<div class="r"><b>Музика (по колу, на імені притихає)</b><div class="v"><button data-f="audio/dida/muzyka-we-wish.mp3">▶ / ■</button></div></div>
+<div class="r"><b>Проліт камери</b><div class="v"><button data-f="audio/dida/whoosh1.mp3">1</button><button data-f="audio/dida/whoosh2.mp3">2</button><button data-f="audio/dida/whoosh3.mp3">3</button></div></div>
+<div class="r"><b>Падіння букв</b><div class="v"><button data-f="audio/dida/drop1.mp3">1</button><button data-f="audio/dida/drop2.mp3">2</button><button data-f="audio/dida/drop3.mp3">3</button></div></div>
+<div class="r"><b>Поява плашок з варіантами</b><div class="v"><button data-f="audio/dida/pop1.mp3">1</button><button data-f="audio/dida/pop2.mp3">2</button><button data-f="audio/dida/pop3.mp3">3</button></div></div>
+<div class="r"><b>Правильна відповідь</b><div class="v"><button data-f="audio/dida/correct1.mp3">1</button><button data-f="audio/dida/correct2.mp3">2</button><button data-f="audio/dida/correct3.mp3">3</button></div></div>
+<div class="r"><b>Фінал</b><div class="v"><button data-f="audio/dida/final1.mp3">1</button><button data-f="audio/dida/final2.mp3">2</button><button data-f="audio/dida/final3.mp3">3</button></div></div>
+<script>let a=null,cur=null;document.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(a){a.pause();cur&&cur.classList.remove('on')}if(cur===b){cur=null;return}a=new Audio(b.dataset.f);a.play();cur=b;b.classList.add('on');a.onended=()=>{b.classList.remove('on');cur=null}})</script></body></html>
