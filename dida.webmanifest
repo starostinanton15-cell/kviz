@@ -1,0 +1,14 @@
+{
+  "name": "Як звуть Діда?",
+  "short_name": "Діда 3D",
+  "start_url": "./dida.html",
+  "scope": "./dida",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#03060f",
+  "theme_color": "#0a1534",
+  "icons": [
+    { "src": "dida-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "dida-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
