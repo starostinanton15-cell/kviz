@@ -358,8 +358,16 @@ const ART = (() => {
   }
   // опції: size (ціле збільшення 1..8), color|bands, outline, ocolor, shadow, scolor, align ('left'|'center'|'right')
   // y — верх рядка; висота рядка = 7*size
+  // дрібний текст (size ≤ 3) може йти не в пікселі, а в «стік» — гра домальовує його чітким шрифтом у повній роздільності екрана
+  let sink = null;
+  function setSink(s) { sink = s; }
   function txt(g, str, x, y, o = {}) {
     o = Object.assign({ size: 1, outline: 1, align: 'left' }, o);
+    if (sink && o.size <= 3) {
+      const w = txtW(str, o), m = g.getTransform();
+      sink.push({ str: String(str), x: x + m.e, y: y + m.f, w, o, a: g.globalAlpha });
+      return w;
+    }
     const c = textCanvas(String(str), o), w = c.width - c._pad * 2;
     let dx = Math.round(x);
     if (o.align === 'center') dx = Math.round(x - w / 2);
@@ -571,5 +579,5 @@ const ART = (() => {
     if ((t >> 3) % 2 || true) { g.fillStyle = 'rgba(245,226,160,.10)'; g.fillRect(158, 111, 26, 9); }
   }
 
-  return { W, H, GY, SW, SH, OX, OY, POSES, sprite, frames, forget, tinted, headFromImage, headToURL, headFromURL, loadImage, txt, txtW, projectile, mapSprite, stage, stageAnim, loadEmblem, hex, css, mul, light, shadow };
+  return { W, H, GY, SW, SH, OX, OY, POSES, setSink, sprite, frames, forget, tinted, headFromImage, headToURL, headFromURL, loadImage, txt, txtW, projectile, mapSprite, stage, stageAnim, loadEmblem, hex, css, mul, light, shadow };
 })();

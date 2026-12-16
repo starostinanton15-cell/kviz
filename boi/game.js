@@ -536,7 +536,7 @@ const GAME = (() => {
       g.restore();
       g.fillStyle = '#1b181e'; g.fillRect(cx, cy + ch - 9, cw, 9);
       const nm = d.name.length > 9 ? d.name.slice(0, 8) + '.' : d.name;
-      ART.txt(g, nm, cx + cw / 2, cy + ch - 8, { align: 'center', color: '#e8e0c8', outline: 0 });
+      ART.txt(g, d.name, cx + cw / 2, cy + ch - 8, { align: 'center', color: '#e8e0c8', outline: 0, maxW: cw - 3 });
       for (let s = 0; s < 2; s++) if (S.sel[s].i === i) {
         const blink = S.sel[s].ok || (S.frame >> 3) % 2;
         g.fillStyle = blink ? PCOL[s] : PDARK[s];
@@ -684,7 +684,33 @@ const GAME = (() => {
     const dw = Math.round(cw * dpr), dh = Math.round(ch * dpr);
     if (disp.width !== dw || disp.height !== dh) { disp.width = dw; disp.height = dh; }
   }
+  const TXT = []; ART.setSink(TXT);
+  function drawTexts() {
+    const sc = disp.width / cv.width;
+    dg.save(); dg.textBaseline = 'middle'; dg.lineJoin = 'round';
+    for (const t of TXT) {
+      const o = t.o, fs = Math.round(o.size * 7 * sc), lh = 7 * o.size;
+      dg.font = `${fs}px "PS2P", "Tiny5", sans-serif`;
+      const w = dg.measureText(t.str).width;
+      // ширину підганяємо під місце, яке текст займав би пікселями (+15%), щоб нічого не наїжджало
+      const maxW = (o.maxW || t.w * 1.25) * sc, k = w > maxW ? maxW / w : 1;
+      let x = t.x * sc; if (o.align === 'center') x = t.x * sc - (t.w * sc) / 2 + (t.w * sc - w * k) / 2; else if (o.align === 'right') x = t.x * sc - w * k;
+      const cy = (t.y + lh / 2 - o.size * .5) * sc;
+      dg.globalAlpha = t.a;
+      dg.save(); dg.translate(x, cy); dg.scale(k, 1);
+      if (o.shadow) { dg.fillStyle = o.scolor || o.ocolor || '#141015'; dg.lineWidth = Math.max(2, (o.outline || 1) * sc * 1.1); dg.strokeStyle = dg.fillStyle; dg.strokeText(t.str, o.shadow * sc * .8, o.shadow * sc * .8); dg.fillText(t.str, o.shadow * sc * .8, o.shadow * sc * .8); }
+      if (o.outline) { dg.lineWidth = Math.max(2.5, o.outline * sc * 1.25); dg.strokeStyle = o.ocolor || '#141015'; dg.strokeText(t.str, 0, 0); }
+      if (o.bands && o.bands.length > 1) { const gr = dg.createLinearGradient(0, -fs * .4, 0, fs * .4); o.bands.forEach((c, i) => { gr.addColorStop(i / o.bands.length, c); gr.addColorStop((i + 1) / o.bands.length - .001, c); }); dg.fillStyle = gr; }
+      else dg.fillStyle = (o.bands && o.bands[0]) || o.color || '#fff';
+      dg.fillText(t.str, 0, 0);
+      dg.restore();
+    }
+    dg.restore(); TXT.length = 0;
+  }
   function present() {
+    presentPix(); drawTexts();
+  }
+  function presentPix() {
     const dw = disp.width, dh = disp.height, K = Math.max(1, Math.ceil(dw / cv.width));
     if (dw === cv.width * K && dh === cv.height * K) { dg.imageSmoothingEnabled = false; dg.drawImage(cv, 0, 0, dw, dh); return; }
     if (mid.width !== cv.width * K || mid.height !== cv.height * K) { mid.width = cv.width * K; mid.height = cv.height * K; }
@@ -697,11 +723,11 @@ const GAME = (() => {
     requestAnimationFrame(loop);
     if (!lastT) lastT = ts; acc += Math.min(100, ts - lastT); lastT = ts;
     let n = 0; while (acc >= 1000 / 60 && n < 5) { update(); acc -= 1000 / 60; n++; }
-    if (n) { draw(); present(); }
+    if (n) { TXT.length = 0; draw(); present(); }
   }
   async function start() {
     fit();
-    try { await Promise.all([document.fonts.load('8px "Tiny5"', 'АБВҐЄЇІ'), document.fonts.load('8px "Tiny5"', 'AB12')]); } catch (e) {}
+    try { await Promise.all([document.fonts.load('8px "Tiny5"', 'АБВҐЄЇІ'), document.fonts.load('8px "Tiny5"', 'AB12'), document.fonts.load('20px "PS2P"', 'АБВҐЄЇІ'), document.fonts.load('20px "PS2P"', 'AB12')]); } catch (e) {}
     await ART.loadEmblem('boi/emblem.png');
     await loadRoster();
     if (S.sel[1].i === S.sel[0].i && roster.length > 1) S.sel[1].i = 1;
