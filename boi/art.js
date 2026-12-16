@@ -31,7 +31,7 @@ const ART = (() => {
     block: [P({ lean: -4, sF: 62, fF: 172, sB: 52, fB: 168, hF: 20, kF: -8, hB: -22, kB: -16 })],
     hit: [P({ lean: -20, sF: -35, fF: 10, sB: -50, fB: -10, hF: 14, kF: -4, hB: -26, kB: -18, face: 'hit' })],
     ko: [P({ lean: -34, sF: -60, fF: -30, sB: -80, fB: -60, hF: 30, kF: 20, hB: -10, kB: -10, face: 'ko' })],
-    win: [P({ lean: 0, sF: 20, fF: 70, sB: 158, fB: 176, hF: 10, kF: 0, hB: -10, kB: 0, face: 'win' }), P({ lean: 1, sF: 22, fF: 76, sB: 150, fB: 170, hF: 14, kF: -4, hB: -13, kB: -4, face: 'win' })],
+    win: [P({ lean: -2, sF: 112, fF: 172, sB: 20, fB: 60, hF: 10, kF: 0, hB: -10, kB: 0, face: 'win' }), P({ lean: -1, sF: 106, fF: 166, sB: 22, fB: 66, hF: 14, kF: -4, hB: -13, kB: -4, face: 'win' })],
     super: [P({ lean: -10, sF: -40, fF: -80, sB: 20, fB: 120, hF: 20, kF: -2, hB: -24, kB: -12 }), P({ lean: 16, sF: 95, fF: 95, sB: -20, fB: 30, hF: 30, kF: 6, hB: -28, kB: -16 })],
     sel: [P({ lean: 2, sF: 20, fF: 40, sB: 10, fB: 20, hF: 8, kF: 0, hB: -8, kB: 0 })]
   };
