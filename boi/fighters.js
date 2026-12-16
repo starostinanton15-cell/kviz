@@ -25,6 +25,12 @@ window.BOI_CONFIG = {
 
 window.BOI_FIGHTERS = [
   {
+    id: 'farynnyk', name: 'ФАРИННИК', tag: 'Засновник. Старший партнер',
+    sup: 'konst', supName: 'КОНСТИТУЦІЯ УКРАЇНИ',
+    photo: 'boi/foto/farynnyk.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { skin: '#e0a98a', hair: '#c9c6c0', hairStyle: 'short', suit: '#1f2740', shirt: '#f1eee8', tie: '#5a2a5e', pants: '#1a2136', shoes: '#120e0b', glasses: false, beard: null }
+  },
+  {
     id: 'advokat', name: 'АДВОКАТ', tag: 'Захист без права на помилку',
     sup: 'papka', supName: 'КЛОПОТАННЯ',
     look: { skin: '#e2a982', hair: '#2a1c14', hairStyle: 'slick', suit: '#26324f', shirt: '#ebe6da', tie: '#a3302a', pants: '#1d2438', shoes: '#16100d', glasses: false, beard: null }

@@ -4,8 +4,12 @@ const GAME = (() => {
   const W = ART.W, H = ART.H, GY = ART.GY;
   // бій показується крупніше: вікно 320×180 (×6 на 1080p) з камерою, що їде за бійцями; меню — 480×270 (×4)
   const FW = 320, FH = 180, CAMY = 84;
-  const cv = document.getElementById('scr'), g = cv.getContext('2d');
-  g.imageSmoothingEnabled = false;
+  // гра малюється в маленький буфер cv, а на екран (#scr) розтягується на ВЕСЬ екран:
+  // спершу ціле збільшення без згладжування, потім м'яко до розміру екрана — пікселі рівні, без «каші»
+  const disp = document.getElementById('scr'), dg = disp.getContext('2d');
+  const cv = document.createElement('canvas'); cv.width = 480; cv.height = 270;
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  const mid = document.createElement('canvas'), mg = mid.getContext('2d');
   const q = new URLSearchParams(location.search);
 
   /* ---------- звуки: місця під звуки, ВИМКНЕНО ----------
@@ -58,7 +62,7 @@ const GAME = (() => {
     sel: [{ i: 0, ok: false }, { i: 1, ok: false }],
     F: [], round: 1, wins: [0, 0], timer: 0, sub: 'intro', subT: 0,
     ann: null, hitstop: 0, shake: 0, slow: 0, proj: [], sparks: [], combos: [],
-    superFx: null, result: null, last: [null, null], hits: [0, 0], editor: false, cam: 80
+    superFx: null, parts: [], flash: 0, pop: null, result: null, last: [null, null], hits: [0, 0], editor: false, cam: 80
   };
 
   /* ---------- введення ---------- */
@@ -88,7 +92,7 @@ const GAME = (() => {
   addEventListener('keyup', e => {
     for (let s = 0; s < 2; s++) { const k = KEYS[s][e.code]; if (!k) continue; if ('lrub'.includes(k)) IN[s].kb[k] = 0; if (k === 'b') IN[s].kb.d = 0; }
   });
-  cv.addEventListener('dblclick', () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); });
+  disp.addEventListener('dblclick', () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); });
 
   /* ---------- мережа ---------- */
   const T = NET.topic(room);
@@ -130,7 +134,7 @@ const GAME = (() => {
     akick: { s: 4, a: 7, r: 8, dmg: 8, box: [4, -34, 28, 16], kb: 3, stun: 16, m: 9 },
     super: { s: 12, a: 0, r: 16 }
   };
-  const SUPER = { dmg: 16, kb: 4.2, stun: 26, m: 0 };
+  const SUPER = { dmg: 18, kb: 3.6, stun: 26, m: 0, sup: true };
   function mkF(s, def) {
     return { s, def, x: s ? 305 : 175, y: 0, vx: 0, vy: 0, face: s ? -1 : 1, hp: C.hp, lag: C.hp, meter: 0, st: 'idle', t: 0, hitDone: false, stun: 0, bst: 0, combo: 0, flash: 0, airAtk: false, projOut: false };
   }
@@ -157,6 +161,7 @@ const GAME = (() => {
     const fwd = Math.sign(o.x - f.x) || f.face;
 
     if (f.st === 'hit') { if (--f.stun <= 0 && grounded(f)) setSt(f, 'idle'); }
+    else if (f.st === 'down') { if (grounded(f) && f.t > 55) setSt(f, 'idle'); }
     else if (f.st === 'block') { if (f.bst > 0) f.bst--; else if (!I.b || !canAct) setSt(f, 'idle'); }
     else if (ATK[f.st]) {
       const A = ATK[f.st];
@@ -172,7 +177,7 @@ const GAME = (() => {
           SND.play('whoosh', .6);
           break;
         } else if (a === 's' && f.meter >= 100 && grounded(f) && !f.projOut) {
-          setSt(f, 'super'); f.vx = 0; f.meter = 0; S.superFx = { s, t: 0 }; S.hitstop = 22; SND.play('super'); break;
+          setSt(f, 'super'); f.vx = 0; f.meter = 0; S.superFx = { s, t: 0 }; S.hitstop = 50; S.shake = 3; burst(f.x, -40, 18, [PCOL[s], '#fff1b8', '#ffffff'], 2.2); SND.play('super'); break;
         }
       }
     }
@@ -190,7 +195,7 @@ const GAME = (() => {
       f.vy += .34; f.y += f.vy;
       if (f.y >= 0) { f.y = 0; f.vy = 0; if (['jump', 'fall', 'apunch', 'akick'].includes(f.st)) { setSt(f, 'idle'); f.vx = 0; } }
       else if (f.st === 'jump' && f.vy > 0) f.st = 'fall';
-    } else if (f.st === 'hit' || f.st === 'ko' || f.st === 'block') f.vx *= .82;
+    } else if (f.st === 'hit' || f.st === 'ko' || f.st === 'down' || f.st === 'block') f.vx *= .82;
     f.x = Math.max(18, Math.min(W - 18, f.x));
     if (grounded(f) && ['idle', 'walk', 'block'].includes(f.st)) f.face = fwd;
     if (f.lag > f.hp) f.lag = Math.max(f.hp, f.lag - .35); else f.lag = f.hp;
@@ -201,7 +206,7 @@ const GAME = (() => {
     S.proj.push({ o: f.s, x: f.x + f.face * 18, y: -44, vx: f.face * 4.4, type: f.def.sup || 'papka', t: 0 });
   }
   const overlap = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
-  const hurt = f => [f.x - 11, f.y - 66, 22, f.st === 'ko' ? 0 : 66];
+  const hurt = f => [f.x - 11, f.y - 66, 22, (f.st === 'ko' || f.st === 'down') ? 0 : 66];
   function tryHit(a, d) {
     const A = ATK[a.st]; if (!A || !A.a || a.hitDone) return;
     if (a.t < A.s || a.t >= A.s + A.a) return;
@@ -218,13 +223,15 @@ const GAME = (() => {
     if (blocking) {
       d.hp -= Math.max(1, Math.round(A.dmg * .12)); d.bst = 10; d.vx = dir * A.kb * .8;
       a.meter = Math.min(100, a.meter + 3); d.meter = Math.min(100, d.meter + 4);
-      spark(hx, hy, 'block'); S.hitstop = 3; SND.play('block');
+      spark(hx, hy, 'block'); S.hitstop = A.sup ? 8 : 3; if (A.sup) burst(hx, hy, 20, ['#bfe6ff', '#ffffff'], 2.4); SND.play('block');
     } else {
       a.combo = d.st === 'hit' ? a.combo + 1 : 1;
       const dmg = Math.round(A.dmg * Math.max(.5, 1 - .12 * (a.combo - 1)));
-      d.hp -= dmg; setSt(d, 'hit'); d.stun = A.stun; d.vx = dir * A.kb; if (d.y < 0) d.vy = -2.4; d.flash = 3;
+      d.hp -= dmg; setSt(d, A.sup ? 'down' : 'hit'); d.stun = A.stun; d.vx = dir * A.kb; if (d.y < 0) d.vy = -2.4; d.flash = 3;
+      if (A.sup) { d.vy = -4.6; d.y = Math.min(d.y, -1); d.flash = 8; S.flash = 5; S.pop = { text: 'ПОСТАНОВЛЕНО!', t: 0, s: a.s }; burst(hx, hy, 46, a.def.sup === 'konst' ? ['#f1ead8', '#ffffff', '#24448a', '#f2c94c'] : ['#fff1b8', '#f2c94c', '#ffffff', PCOL[a.s]], 3.6); }
       a.meter = Math.min(100, a.meter + A.m); d.meter = Math.min(100, d.meter + A.m * .6);
-      spark(hx, hy, dmg >= 9 ? 'big' : 'hit'); S.hitstop = dmg >= 9 ? 7 : 5; S.shake = dmg >= 9 ? 3 : 1.5;
+      spark(hx, hy, dmg >= 9 ? 'big' : 'hit'); S.hitstop = A.sup ? 16 : dmg >= 9 ? 7 : 5; S.shake = A.sup ? 7 : dmg >= 9 ? 3 : 1.5;
+      if (!A.sup) burst(hx, hy, dmg >= 9 ? 10 : 6, ['#fff6cf', '#f2a33a'], 1.6);
       S.hits[d.s]++;
       if (a.combo >= 2) S.combos.push({ s: a.s, n: a.combo, t: 0 });
       SND.play('hit');
@@ -232,6 +239,10 @@ const GAME = (() => {
     if (d.hp <= 0) ko(a, d);
   }
   function spark(x, y, type) { S.sparks.push({ x, y: GY + y, type, t: 0 }); }
+  // частинки: x, y — світові (y відносно підлоги)
+  function burst(x, y, n, cols, sp = 2) {
+    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = sp * (.4 + Math.random()); S.parts.push({ x, y: GY + y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.2, c: cols[i % cols.length], t: 0, life: 30 + Math.random() * 30, w: Math.random() < .35 ? 3 : Math.random() < .5 ? 2 : 1 }); }
+  }
   function ko(a, d) {
     d.hp = 0; setSt(d, 'ko'); d.vx = (a.x < d.x ? 1 : -1) * 2.8; d.vy = -3.6; d.y = Math.min(d.y, -1);
     S.sub = 'ko'; S.subT = 0; S.slow = 60; S.shake = 4;
@@ -281,9 +292,9 @@ const GAME = (() => {
     if (S.sub === 'play') { tryHit(A, B); tryHit(B, A); }
     // снаряди
     for (const p of S.proj) {
-      p.t++; p.x += p.vx;
+      p.t++; p.x += p.vx; if (p.t % 2 === 0) S.parts.push({ x: p.x - Math.sign(p.vx) * 10, y: GY + p.y + (Math.random() - .5) * 14, vx: -p.vx * .15, vy: (Math.random() - .5) * .6, c: Math.random() < .5 ? '#fff1b8' : PCOL[p.o], t: 0, life: 18, w: 1 });
       const tgt = S.F[1 - p.o];
-      if (!p.dead && S.sub === 'play' && overlap([p.x - 7, p.y - 6, 14, 12], hurt(tgt))) { p.dead = true; applyHit(S.F[p.o], tgt, SUPER, p.x, p.y); }
+      if (!p.dead && S.sub === 'play' && overlap([p.x - 12, p.y - 10, 24, 20], hurt(tgt))) { p.dead = true; applyHit(S.F[p.o], tgt, SUPER, p.x, p.y); }
       if (p.x < S.cam - 20 || p.x > S.cam + FW + 20) p.dead = true;
     }
     if (S.proj.length === 2 && !S.proj[0].dead && !S.proj[1].dead && Math.abs(S.proj[0].x - S.proj[1].x) < 12) { S.proj.forEach(p => p.dead = true); spark((S.proj[0].x + S.proj[1].x) / 2, -44, 'big'); }
@@ -358,6 +369,10 @@ const GAME = (() => {
     if (S.ph === 'fight') stepFight();
     if (S.ann) { S.ann.t++; if (S.ann.t > S.ann.dur) S.ann = null; }
     S.sparks.forEach(p => p.t++); S.sparks = S.sparks.filter(p => p.t < 14);
+    for (const p of S.parts) { p.t++; p.x += p.vx; p.y += p.vy; p.vy += .12; p.vx *= .97; if (p.y > GY + 2) { p.y = GY + 2; p.vy *= -.35; p.vx *= .6; } }
+    S.parts = S.parts.filter(p => p.t < p.life);
+    if (S.flash > 0) S.flash--;
+    if (S.pop && ++S.pop.t > 70) S.pop = null;
     S.combos.forEach(p => p.t++); S.combos = S.combos.filter(p => p.t < 60);
     if (S.shake > 0) S.shake = Math.max(0, S.shake - .2);
     pushState(false);
@@ -383,13 +398,13 @@ const GAME = (() => {
     else if (st === 'super') { pose = 'super'; fi = t < 10 ? 0 : 1; }
     else if (st === 'block') pose = 'block';
     else if (st === 'hit') pose = 'hit';
-    else if (st === 'ko') pose = 'ko';
+    else if (st === 'ko' || st === 'down') pose = 'ko';
     else if (st === 'win') { pose = 'win'; fi = Math.floor(S.frame / 18) % 2; }
     const spr = ART.sprite(f.def, pose, fi);
     const x = Math.round(f.x), y = Math.round(GY + f.y);
     if (!opts.noShadow) shadowAt(f.x, f.y);
     g.save(); g.translate(x, y);
-    const lying = st === 'ko' && f.y >= 0 && f.t > 12;
+    const lying = (st === 'ko' || st === 'down') && f.y >= 0 && f.t > 12 && !(st === 'down' && f.t > 46 && (f.t >> 2) % 2);
     g.scale(f.face, 1);
     if (lying) { g.rotate(-Math.PI / 2); g.translate(9, 0); }
     g.drawImage(f.flash > 0 ? ART.tinted(spr, '#ffffff') : spr, -ART.OX, -ART.OY);
@@ -578,6 +593,41 @@ const GAME = (() => {
       g.fillStyle = ['#f2c94c', '#e0483c', '#7fc8e8', '#f4efe4'][i % 4]; g.fillRect(x | 0, y | 0, 2, i % 3 ? 1 : 2);
     }
   }
+  // суперудар: спалах, затемнення і смуга з обличчям бійця та назвою прийому (як у класичних файтингах)
+  function drawCutIn() {
+    const fx = S.superFx; if (!fx || fx.t >= 50) return;
+    const f = S.F[fx.s], t = fx.t, s = fx.s;
+    if (t < 3) { g.fillStyle = '#ffffff'; g.fillRect(0, 0, FW, FH); return; }
+    g.fillStyle = 'rgba(8,6,12,.62)'; g.fillRect(0, 0, FW, FH);
+    const open = Math.min(1, (t - 3) / 5), close = t > 42 ? Math.max(0, (50 - t) / 8) : 1;
+    const bh = Math.round(70 * Math.min(open, close)), y0 = 86 - (bh >> 1);
+    if (bh <= 0) return;
+    g.save(); g.beginPath(); g.rect(0, y0, FW, bh); g.clip();
+    g.fillStyle = PDARK[s]; g.fillRect(0, y0, FW, bh);
+    // діагональні смуги, що летять
+    for (let i = -2; i < 22; i++) {
+      const x = ((i * 22 + (s ? -1 : 1) * t * 9) % (FW + 60) + FW + 60) % (FW + 60) - 40;
+      g.fillStyle = i % 3 ? 'rgba(255,255,255,.08)' : 'rgba(255,241,184,.22)';
+      for (let y = y0; y < y0 + bh; y++) g.fillRect(Math.round(x + (y - y0) * .5), y, i % 3 ? 6 : 3, 1);
+    }
+    // обличчя, крупно
+    const spr = ART.sprite(f.def, 'sel', 0), sc = 3, slide = Math.max(0, 12 - t) * 14;
+    const fxp = s ? FW - 70 + slide : 70 - slide;
+    g.save(); g.translate(fxp, 86); if (s) g.scale(-1, 1); g.scale(sc, sc);
+    g.drawImage(spr, -(ART.OX + 2), -(ART.OY - 60)); g.restore();
+    g.restore();
+    g.fillStyle = PCOL[s]; g.fillRect(0, y0, FW, 2); g.fillRect(0, y0 + bh - 2, FW, 2);
+    // назва прийому
+    const words = (f.def.supName + '!').split(' '), maxW = FW - 140;
+    let lines = [words.join(' ')];
+    if (words.length > 1 && fitSize(lines[0], 3, maxW, { outline: 2 }) < 3) { const h = Math.ceil(words.length / 2); lines = [words.slice(0, h).join(' '), words.slice(h).join(' ')]; }
+    const ts = Math.min(...lines.map(l => fitSize(l, 3, maxW, { outline: 2 }))), tslide = Math.max(0, 14 - t) * 20;
+    const tx0 = s ? 14 - tslide : FW - 14 + tslide, lh = ts * 7 + 4, ty = 84 - Math.round(lines.length * lh / 2);
+    if (bh > 30) {
+      ART.txt(g, 'СУПЕРУДАР', tx0, ty - 10, { size: 1, align: s ? 'left' : 'right', color: '#fff1b8', outline: 1 });
+      lines.forEach((l, i) => ART.txt(g, l, tx0, ty + i * lh + (t % 4 < 2 ? 0 : 1), { size: ts, align: s ? 'left' : 'right', bands: ['#ffffff', '#ffe39a', '#f2c94c'], outline: 2, shadow: 1 }));
+    }
+  }
   function drawFight(sh) {
     g.save(); g.translate(-S.cam + sh[0], -CAMY + sh[1]);
     g.drawImage(ART.stage(), 0, 0);
@@ -585,14 +635,23 @@ const GAME = (() => {
     if (S.superFx && S.superFx.t < 30) { g.fillStyle = 'rgba(10,6,12,.55)'; g.fillRect(0, 0, W, H); }
     const order = S.F.slice().sort((a, b) => (a.st === 'ko') - (b.st === 'ko') || (ATK[a.st] ? 1 : 0) - (ATK[b.st] ? 1 : 0));
     order.forEach(f => drawFighter(f));
-    S.proj.forEach(p => ART.projectile(g, p.type, p.x, GY + p.y, Math.sign(p.vx), p.t));
+    S.proj.forEach(p => {
+      // «шлейф» з напівпрозорих копій
+      g.globalAlpha = .25; ART.projectile(g, p.type, p.x - p.vx * 3, GY + p.y, Math.sign(p.vx), p.t - 3, 2);
+      g.globalAlpha = .5; ART.projectile(g, p.type, p.x - p.vx * 1.5, GY + p.y, Math.sign(p.vx), p.t - 1, 2);
+      g.globalAlpha = 1; ART.projectile(g, p.type, p.x, GY + p.y, Math.sign(p.vx), p.t, 2);
+    });
     drawSparks();
+    for (const p of S.parts) { g.globalAlpha = Math.min(1, (p.life - p.t) / 10); g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), p.w, p.w === 3 ? 2 : p.w); }
+    g.globalAlpha = 1;
     g.restore();
+    if (S.flash > 0) { g.fillStyle = `rgba(255,250,230,${S.flash / 6})`; g.fillRect(0, 0, FW, FH); }
     hud();
     for (const c of S.combos) if (c === S.combos.filter(x => x.s === c.s).slice(-1)[0]) ART.txt(g, c.n + ' УДАРИ', c.s ? FW - 8 : 8, 32, { size: 2, align: c.s ? 'right' : 'left', bands: ['#ffffff', PCOL[c.s]], outline: 1 });
-    if (S.superFx && S.superFx.t < 34) {
-      const f = S.F[S.superFx.s], tx = f.def.supName + '!';
-      ART.txt(g, tx, FW / 2, 96, { size: fitSize(tx, 3, FW - 12, { outline: 2 }), align: 'center', bands: ['#ffffff', '#ffe39a', PCOL[f.s]], outline: 2, shadow: 1 });
+    drawCutIn();
+    if (S.pop) {
+      const p = S.pop, k = p.t < 3 ? 5 : p.t < 6 ? 4 : 3;
+      if (!(p.t > 60 && p.t % 2)) ART.txt(g, p.text, FW / 2, 58 - k * 3 + (p.t < 6 ? 0 : Math.round(Math.sin(p.t * .5))), { size: fitSize(p.text, k, FW - 8, { outline: 2, shadow: 2 }), align: 'center', bands: ['#ffffff', '#fff1b8', '#f2c94c', '#d08a2e'], outline: 2, shadow: 2, scolor: '#3a2410' });
     }
     drawAnn();
   }
@@ -619,21 +678,26 @@ const GAME = (() => {
 
   /* ---------- масштаб і цикл ---------- */
   function fit() {
-    // рахуємо в справжніх пікселях екрана (з урахуванням масштабу Windows 125%/150%),
-    // щоб кожен піксель гри був однаковим квадратом — інакше дрібні літери «ламаються»
-    const w = cv.width, h = cv.height, dpr = window.devicePixelRatio || 1;
-    const k = Math.floor(Math.min(innerWidth * dpr / w, innerHeight * dpr / h));
-    const css = k >= 1 ? k / dpr : Math.min(innerWidth / w, innerHeight / h);
-    cv.style.width = (w * css) + 'px'; cv.style.height = (h * css) + 'px';
+    const dpr = window.devicePixelRatio || 1, k = Math.min(innerWidth / W, innerHeight / H);
+    const cw = Math.floor(W * k), ch = Math.floor(H * k);
+    disp.style.width = cw + 'px'; disp.style.height = ch + 'px';
+    const dw = Math.round(cw * dpr), dh = Math.round(ch * dpr);
+    if (disp.width !== dw || disp.height !== dh) { disp.width = dw; disp.height = dh; }
   }
-  setInterval(() => { if (fit._d !== devicePixelRatio) { fit._d = devicePixelRatio; fit(); } }, 1000);
+  function present() {
+    const dw = disp.width, dh = disp.height, K = Math.max(1, Math.ceil(dw / cv.width));
+    if (dw === cv.width * K && dh === cv.height * K) { dg.imageSmoothingEnabled = false; dg.drawImage(cv, 0, 0, dw, dh); return; }
+    if (mid.width !== cv.width * K || mid.height !== cv.height * K) { mid.width = cv.width * K; mid.height = cv.height * K; }
+    mg.imageSmoothingEnabled = false; mg.drawImage(cv, 0, 0, mid.width, mid.height);
+    dg.imageSmoothingEnabled = true; dg.imageSmoothingQuality = 'high'; dg.drawImage(mid, 0, 0, dw, dh);
+  }
   addEventListener('resize', fit);
   let acc = 0, lastT = 0;
   function loop(ts) {
     requestAnimationFrame(loop);
     if (!lastT) lastT = ts; acc += Math.min(100, ts - lastT); lastT = ts;
     let n = 0; while (acc >= 1000 / 60 && n < 5) { update(); acc -= 1000 / 60; n++; }
-    if (n) draw();
+    if (n) { draw(); present(); }
   }
   async function start() {
     fit();

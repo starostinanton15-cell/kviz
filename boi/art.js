@@ -371,6 +371,8 @@ const ART = (() => {
 
   /* ---------- малі спрайти: суперудари ---------- */
   const MAPS = {
+    konst: { pal: { k: '#141015', B: '#24448a', b: '#16295a', h: '#3a63b8', G: '#f2c94c', g: '#b8892c', W: '#f1ead8' }, rows: [
+      'kkkkkkkkkkkkkk.', 'khhhhhhhhhhhhkW', 'kBBBBBBGBBBBBkW', 'kBBBBBGGGBBBBkW', 'kBBGBBBGBBBGBkW', 'kBBGBBBGBBBGBkW', 'kBBGGBBGBBGGBkW', 'kBBBGGGGGGGBBkW', 'kBBBBBBGBBBBBkW', 'kBBBBBGgGBBBBkW', 'kBGGGGGGGGGGBkW', 'kbbbbbbbbbbbbkW', 'kkkkkkkkkkkkkkk'] },
     papka: { pal: { k: '#141015', Y: '#f2d892', y: '#d8ad5e', d: '#a47838', r: '#b8322c' }, rows: [
       '...kkkk.......', '..kYYYYk......', '.kYYYYYYkkkkkk', 'kYYYYYYYYYYYYk', 'kyyyyyyyyyyyyk', 'kyyyyyrryyyyyk', 'krrrrrrrrrrrrk', 'kyyyyyrryyyyyk', 'kyyyyyyyyyyyyk', 'kddddddddddddk', '.kkkkkkkkkkkk.'] },
     kava: { pal: { k: '#141015', s: '#cfd6dd', L: '#3b2a22', W: '#f1ece2', b: '#8a5a34', B: '#b07a48' }, rows: [
@@ -399,15 +401,16 @@ const ART = (() => {
     g.fillStyle = '#8a6420'; g.fillRect(x - ws + 1, y + 3, ws * 2 - 1, 1);
     if (ws >= 4) { g.fillStyle = '#8a6420'; g.fillRect(x - 1, y - 2, 2, 5); g.fillRect(x - 2, y - 1, 4, 1); g.fillRect(x - 2, y + 1, 4, 1); }
   }
-  function projectile(g, type, x, y, dir, t) {
-    if (type === 'moneta') { coin(g, x, y, Math.floor(t / 4)); coin(g, x - dir * 10, y + 5, Math.floor(t / 4) + 2); return; }
+  function projectile(g, type, x, y, dir, t, sc = 1) {
+    if (type === 'moneta') { g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(sc, sc); coin(g, 0, 0, Math.floor(t / 3)); coin(g, -dir * 10, 5, Math.floor(t / 3) + 2); coin(g, -dir * 18, -4, Math.floor(t / 3) + 1); g.restore(); return; }
     const s = mapSprite(MAPS[type] ? type : 'papka');
     const bob = Math.round(Math.sin(t * .4) * 1);
-    g.save(); g.translate(Math.round(x), Math.round(y + bob)); if (dir < 0) g.scale(-1, 1);
-    g.drawImage(s, -Math.floor(s.width / 2), -Math.floor(s.height / 2)); g.restore();
     // лінії швидкості
-    g.fillStyle = 'rgba(236,208,122,.7)';
-    for (let i = 0; i < 3; i++) { const ly = Math.round(y - 3 + i * 3), lx = Math.round(x - dir * (s.width / 2 + 3 + ((t + i * 3) % 6))); g.fillRect(dir > 0 ? lx - 6 : lx, ly, 6, 1); }
+    for (let i = 0; i < 5; i++) { const ly = Math.round(y - 6 * sc / 2 + i * 3 * sc / 2), lx = Math.round(x - dir * (s.width * sc / 2 + 3 + ((t * 2 + i * 5) % 14))); g.fillStyle = i % 2 ? 'rgba(255,241,184,.85)' : 'rgba(242,201,76,.7)'; g.fillRect(dir > 0 ? lx - 10 : lx, ly, 10, 1); }
+    g.save(); g.translate(Math.round(x), Math.round(y + bob)); if (dir < 0) g.scale(-1, 1); g.scale(sc, sc);
+    // легке «перекидання» предмета
+    const tilt = [0, 0, 1, 0][Math.floor(t / 4) % 4];
+    g.drawImage(s, -Math.floor(s.width / 2), -Math.floor(s.height / 2) - tilt); g.restore();
   }
 
   /* ---------- сцена «Зала засідань» ---------- */
