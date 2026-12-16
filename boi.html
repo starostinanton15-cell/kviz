@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ПОЗОВ — піксельний бій</title>
+<style>
+@font-face{font-family:'Tiny5';src:url(boi/fonts/tiny5-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Tiny5';src:url(boi/fonts/tiny5-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Pixelify Sans';font-weight:700;src:url(boi/fonts/pixelify-sans-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Pixelify Sans';font-weight:700;src:url(boi/fonts/pixelify-sans-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+html,body{margin:0;height:100%;background:#0c0a0e;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;cursor:none}
+body.ed{cursor:auto}
+#scr{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+/* ---------- редактор бійців ---------- */
+#ed{position:fixed;inset:0;display:none;background:rgba(12,10,14,.94);color:#ece6d8;font:15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:auto;z-index:5}
+body.ed #ed{display:block}
+#ed h1,#ed h2{font-family:'Pixelify Sans',system-ui;font-weight:700;letter-spacing:.02em;margin:0}
+#ed h1{font-size:30px;color:#f0d07a}
+#ed h2{font-size:18px;color:#f0d07a;margin:18px 0 8px}
+#ed .wrap{max-width:1240px;margin:0 auto;padding:24px 28px 60px}
+#ed .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#ed .top .sp{flex:1}
+#ed button,#ed .btn{font:600 14px system-ui,sans-serif;background:#2b2730;color:#ece6d8;border:2px solid #141015;box-shadow:inset 0 2px 0 #3d3843,0 2px 0 #141015;padding:8px 14px;cursor:pointer;border-radius:0}
+#ed button.gold{background:#c9a046;color:#141015;box-shadow:inset 0 2px 0 #ecd07a,0 2px 0 #141015}
+#ed button.red{background:#6b2328}
+#ed button:active{transform:translateY(1px)}
+#ed .cols{display:grid;grid-template-columns:330px 1fr;gap:26px;margin-top:18px}
+#ed .list{display:flex;flex-direction:column;gap:6px}
+#ed .item{display:flex;align-items:center;gap:10px;background:#1c1a20;border:2px solid #141015;padding:6px 8px}
+#ed .item.off{opacity:.45}
+#ed .item canvas{width:48px;height:48px;image-rendering:pixelated;background:#2b2730}
+#ed .item .nm{flex:1;font-weight:700}
+#ed .item .nm small{display:block;font-weight:400;color:#9a96a0;font-size:12px}
+#ed .item label{font-size:12px;color:#9a96a0;display:flex;align-items:center;gap:4px}
+#ed .form{background:#1c1a20;border:2px solid #141015;padding:16px 20px}
+#ed .row{display:flex;gap:18px;flex-wrap:wrap}
+#ed .fld{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+#ed .fld>span{font-size:12px;color:#9a96a0;text-transform:uppercase;letter-spacing:.06em}
+#ed input[type=text],#ed select{font:15px system-ui;background:#0f0e12;color:#ece6d8;border:2px solid #3a3540;padding:7px 9px;min-width:220px}
+#ed .sw{display:flex;gap:4px;flex-wrap:wrap}
+#ed .sw i{width:24px;height:24px;border:2px solid #141015;cursor:pointer;display:block;position:relative}
+#ed .sw i.on{outline:2px solid #f0d07a;outline-offset:1px}
+#ed .sw i.none{background:repeating-linear-gradient(45deg,#2b2730 0 4px,#46404d 4px 8px)}
+#ed .sw input[type=color]{width:28px;height:28px;border:0;padding:0;background:none}
+#ed .stage{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+#ed .crop{position:relative;width:300px;height:300px;background:#0f0e12;border:2px solid #3a3540;overflow:hidden;touch-action:none;cursor:grab}
+#ed .crop canvas{position:absolute;inset:0}
+#ed .crop .hint{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#6d6a74;padding:0 30px}
+#ed .prev{display:flex;gap:12px;align-items:flex-end}
+#ed .prev canvas{image-rendering:pixelated;background:#25282e;border:2px solid #141015}
+#ed .note{font-size:13px;color:#9a96a0;max-width:640px}
+#ed .file{position:relative;overflow:hidden;display:inline-block}
+#ed .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#ed .btns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+#ed kbd{background:#2b2730;border:1px solid #46404d;padding:1px 5px;font-size:12px}
+</style>
+</head>
+<body>
+<canvas id="scr" width="480" height="270"></canvas>
+<div id="ed"></div>
+<script src="lib/mqtt.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="boi/net.js?v=1"></script>
+<script src="boi/fighters.js?v=1"></script>
+<script src="boi/art.js?v=1"></script>
+<script src="boi/game.js?v=1"></script>
+<script src="boi/editor.js?v=1"></script>
+<script>GAME.start();</script>
+</body>
+</html>

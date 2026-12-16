@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#141015">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ПОЗОВ — пульт</title>
+<style>
+@font-face{font-family:'Tiny5';src:url(boi/fonts/tiny5-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Tiny5';src:url(boi/fonts/tiny5-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+:root{--pc:#f2c14e;--pd:#8a5f14;--ink:#141015;--bg:#1d1b21}
+body.p2{--pc:#7fc8e8;--pd:#245a78}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:#ece6d8;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{font-family:'Tiny5',monospace;display:flex;flex-direction:column;
+  background-image:linear-gradient(45deg,rgba(255,255,255,.018) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.018) 75%),linear-gradient(45deg,rgba(255,255,255,.018) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.018) 75%);
+  background-size:8px 8px;background-position:0 0,4px 4px;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.top{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#141015;border-bottom:4px solid var(--pd)}
+.tag{background:var(--pc);color:var(--ink);padding:4px 8px 3px;font-size:16px;box-shadow:0 0 0 2px var(--ink)}
+.who{flex:1;min-width:0}
+.who b{display:block;font-weight:normal;font-size:20px;color:var(--pc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.04em}
+.bars{display:flex;flex-direction:column;gap:4px;width:42%}
+.bar{height:12px;background:#3a1418;box-shadow:0 0 0 2px var(--ink),0 -1px 0 2px #c9a046;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#fff1b8 0 25%,#f2cf6a 25% 55%,#d9a640 55% 80%,#a8782a 80%);transition:width .15s steps(4)}
+.bar.m{height:7px;background:#1c2230;box-shadow:0 0 0 2px var(--ink)}
+.bar.m i{background:var(--pc)}
+.bar.m.full i{animation:blink .25s steps(2) infinite}
+@keyframes blink{50%{background:#fff}}
+.msg{text-align:center;font-size:15px;padding:8px 12px;color:#c9c3b4;min-height:34px;letter-spacing:.03em}
+.msg em{font-style:normal;color:var(--pc)}
+.pad{flex:1;display:flex;align-items:center;justify-content:space-between;padding:6px 14px 14px;gap:14px}
+.dpad{position:relative;width:min(44vw,70vh,300px);aspect-ratio:1}
+.dpad .k{position:absolute;width:36%;height:36%}
+.dpad .u{left:32%;top:0}.dpad .d{left:32%;bottom:0}.dpad .l{left:0;top:32%}.dpad .r{right:0;top:32%}
+.dpad .c{position:absolute;left:32%;top:32%;width:36%;height:36%;background:#2b2730;box-shadow:0 0 0 3px var(--ink)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(44vw,72vh,300px)}
+.k{background:#2b2730;border:0;color:#ece6d8;font:inherit;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  box-shadow:0 0 0 3px var(--ink),inset 0 4px 0 #3d3843,inset 0 -5px 0 #1a171d;font-size:15px;letter-spacing:.04em}
+.btns .k{aspect-ratio:1;font-size:17px}
+.k svg{width:44%;height:44%;fill:#ece6d8;shape-rendering:crispEdges}
+.k.on{background:var(--pd);box-shadow:0 0 0 3px var(--ink),inset 0 4px 0 rgba(0,0,0,.25),inset 0 -2px 0 rgba(255,255,255,.08);transform:translateY(2px)}
+.k.hit{background:#7a2a24}.k.hit.on{background:#a83a30}
+.k.kick{background:#2f3a52}.k.kick.on{background:#41537a}
+.k.sup{background:#2a2620;color:#6d6a74}
+.k.sup.ready{background:#c9a046;color:var(--ink);animation:pulse .5s steps(2) infinite}
+@keyframes pulse{50%{background:#f2d27a}}
+.k small{font-size:11px;opacity:.7;margin-top:4px}
+.ov{position:fixed;inset:0;background:rgba(20,16,21,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:24px;z-index:3;font-size:18px}
+.ov h1{font-weight:normal;font-size:48px;margin:0;color:#f0d07a;text-shadow:3px 3px 0 #3a2410,-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink);letter-spacing:.06em}
+.ov button{font:inherit;font-size:20px;background:var(--pc);color:var(--ink);border:0;padding:14px 26px;box-shadow:0 0 0 3px var(--ink),inset 0 -5px 0 rgba(0,0,0,.2)}
+.ov p{margin:0;color:#c9c3b4;max-width:420px;line-height:1.4}
+.hide{display:none!important}
+.net{position:fixed;right:8px;bottom:6px;width:8px;height:8px;background:#e0483c}
+.net.on{background:#6fd36a}
+@media (orientation:portrait){.top{flex-wrap:wrap}.bars{width:100%}.pad{align-items:flex-end;padding-bottom:28px}}
+</style>
+</head>
+<body>
+<div class="top"><span class="tag" id="tag">1P</span><div class="who"><b id="name">…</b></div>
+  <div class="bars"><div class="bar"><i id="hp" style="width:100%"></i></div><div class="bar m" id="mb"><i id="mt" style="width:0"></i></div></div></div>
+<div class="msg" id="msg">Підключаємось…</div>
+<div class="pad">
+  <div class="dpad">
+    <div class="c"></div>
+    <button class="k u" data-k="u"><svg viewBox="0 0 8 8"><rect x="3" y="1" width="2" height="1"/><rect x="2" y="2" width="4" height="1"/><rect x="1" y="3" width="6" height="1"/><rect x="3" y="4" width="2" height="3"/></svg></button>
+    <button class="k l" data-k="l"><svg viewBox="0 0 8 8"><rect x="1" y="3" width="1" height="2"/><rect x="2" y="2" width="1" height="4"/><rect x="3" y="1" width="1" height="6"/><rect x="4" y="3" width="3" height="2"/></svg></button>
+    <button class="k r" data-k="r"><svg viewBox="0 0 8 8"><rect x="6" y="3" width="1" height="2"/><rect x="5" y="2" width="1" height="4"/><rect x="4" y="1" width="1" height="6"/><rect x="1" y="3" width="3" height="2"/></svg></button>
+    <button class="k d" data-k="d"><svg viewBox="0 0 8 8"><rect x="3" y="1" width="2" height="3"/><rect x="1" y="4" width="6" height="1"/><rect x="2" y="5" width="4" height="1"/><rect x="3" y="6" width="2" height="1"/></svg></button>
+  </div>
+  <div class="btns">
+    <button class="k" data-k="b">БЛОК<small>тримай</small></button>
+    <button class="k sup" data-k="s" id="bSup">СУПЕР</button>
+    <button class="k hit" data-k="p">УДАР</button>
+    <button class="k kick" data-k="k">НОГА</button>
+  </div>
+</div>
+<div class="net" id="net"></div>
+<div class="ov" id="ov"><h1>ПОЗОВ</h1><p id="ovT">Пульт гравця. Тримай телефон горизонтально, двома руками.</p><button id="go">ГРАТИ</button></div>
+<script src="lib/mqtt.min.js"></script>
+<script src="boi/net.js?v=1"></script>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const room = (q.get('r') || '').toUpperCase(), P = (q.get('p') | 0) === 2 ? 2 : 1, s = P - 1;
+  document.body.classList.toggle('p2', P === 2);
+  const $ = id => document.getElementById(id);
+  $('tag').textContent = P + 'P';
+  if (!room) { $('ovT').textContent = 'Відскануй QR-код з екрана гри.'; $('go').classList.add('hide'); return; }
+  const myId = localStorage.getItem('boi_pid') || NET.rid(8); localStorage.setItem('boi_pid', myId);
+  const T = NET.topic(room);
+  let st = null, lastHits = null;
+  const net = NET.connect({
+    idx: +(q.get('b') || 0), subs: [T + '/s'],
+    onStatus: x => { $('net').classList.toggle('on', x === 'online'); if (x !== 'online') $('msg').textContent = "Зв'язок…"; },
+    onConnect: () => { join(); },
+    onMessage: (t, m) => { if (m && m.pl) { st = m; show(); } }
+  });
+  const join = () => net.pub(T + '/p', { t: 'j', p: P, id: myId }, false, 1);
+
+  /* ---------- кнопки ---------- */
+  const BITS = { l: 1, r: 2, u: 4, d: 8, b: 16 };
+  let pressed = new Set(), bits = 0;
+  const btn = {}; document.querySelectorAll('[data-k]').forEach(b => btn[b.dataset.k] = b);
+  function setPressed(next) {
+    for (const k of next) if (!pressed.has(k)) { send(k); btn[k].classList.add('on'); navigator.vibrate && navigator.vibrate(8); }
+    for (const k of pressed) if (!next.has(k)) btn[k].classList.remove('on');
+    pressed = next;
+    let b = 0; for (const k of pressed) b |= BITS[k] || 0;
+    if (b !== bits) { bits = b; net.pub(T + '/p', { t: 'h', p: P, id: myId, b }); }
+  }
+  function send(k) { net.pub(T + '/p', { t: 'a', p: P, id: myId, a: k }); }
+  const keyAt = (x, y) => { const el = document.elementFromPoint(x, y); const b = el && el.closest('[data-k]'); return b ? b.dataset.k : null; };
+  function fromTouches(e) {
+    e.preventDefault();
+    const next = new Set();
+    for (const t of e.touches) { const k = keyAt(t.clientX, t.clientY); if (k) next.add(k); }
+    setPressed(next);
+  }
+  ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(ev => document.addEventListener(ev, e => { if (!$('ov').classList.contains('hide')) return; fromTouches(e); }, { passive: false }));
+  // мишка (для перевірки з комп'ютера)
+  let mouse = null;
+  document.addEventListener('mousedown', e => { if (!$('ov').classList.contains('hide')) return; mouse = keyAt(e.clientX, e.clientY); if (mouse) setPressed(new Set([mouse])); });
+  document.addEventListener('mouseup', () => { if (mouse) { mouse = null; setPressed(new Set()); } });
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  setInterval(() => net.pub(T + '/p', { t: 'h', p: P, id: myId, b: bits }), 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) join(); else setPressed(new Set()); });
+
+  $('go').onclick = async () => {
+    $('ov').classList.add('hide');
+    try { await document.documentElement.requestFullscreen(); } catch (e) {}
+    try { await screen.orientation.lock('landscape'); } catch (e) {}
+    try { await navigator.wakeLock.request('screen'); } catch (e) {}
+    join();
+  };
+
+  /* ---------- стан з екрана ---------- */
+  function show() {
+    const me = st.pl[s], other = st.pl[1 - s];
+    if (me.id && me.id !== myId) { $('ov').classList.remove('hide'); $('ovT').textContent = 'Цим гравцем зараз керує інший телефон.'; $('go').textContent = 'ПОВЕРНУТИ СОБІ'; return; }
+    $('name').textContent = me.n || '…';
+    $('hp').style.width = Math.max(0, me.hp / (st.hpMax || 100) * 100) + '%';
+    $('mt').style.width = me.m + '%';
+    const full = me.m >= 100; $('mb').classList.toggle('full', full); $('bSup').classList.toggle('ready', full && st.ph === 'fight');
+    if (lastHits !== null && me.h > lastHits && navigator.vibrate) navigator.vibrate(70);
+    lastHits = me.h;
+    const M = $('msg');
+    if (st.ph === 'title') M.innerHTML = 'Ти в грі! Натисни <em>УДАР</em>, щоб почати';
+    else if (st.ph === 'select') M.innerHTML = me.ok ? 'Готово! Чекаємо суперника…' : 'Обери бійця стрілками, <em>УДАР</em> — обрати';
+    else if (st.ph === 'vs') M.innerHTML = 'Проти тебе: <em>' + (other.n || '') + '</em>';
+    else if (st.ph === 'fight') M.innerHTML = st.sub === 'intro' ? 'Приготуйся…' : 'Раунди: <em>' + me.w + '</em> : ' + other.w + (full ? ' · <em>СУПЕР ГОТОВИЙ</em>' : '');
+    else if (st.ph === 'result') M.innerHTML = st.res === s ? '<em>ПЕРЕМОГА!</em> УДАР — реванш, НОГА — інші бійці' : 'Цього разу ні. УДАР — реванш, НОГА — інші бійці';
+  }
+})();
+</script>
+</body>
+</html>
