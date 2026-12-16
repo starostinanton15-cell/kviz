@@ -36,7 +36,7 @@ window.BOI_FIGHTERS = [
   {
     id: 'trekke', name: 'ТРЕККЕ', tag: 'Керуючий партнер',
     sup: 'godynnyk', supName: 'ДЕДЛАЙН ДЛЯ ВСІХ', supHit: "ЧАС ВИЙШОВ!",
-    head: 'boi/foto/head/trekke.png', photo: 'boi/foto/trekke.jpg', crop: { x: 0, y: 0, s: 1 },
+    head: 'boi/foto/head/trekke.png', real: 'boi/foto/real/trekke.png', photo: 'boi/foto/trekke.jpg', crop: { x: 0, y: 0, s: 1 },
     look: { skin: '#e0a582', hair: '#4a3324', hairStyle: 'short', suit: '#56709e', shirt: '#f1eee8', tie: null, pants: '#2e3b5a', shoes: '#120e0b', glasses: false, beard: '#5a4636' }
   },
   {
@@ -60,7 +60,7 @@ window.BOI_FIGHTERS = [
   {
     id: 'morozova', name: 'МОРОЗОВА', tag: 'Адвокат',
     sup: 'snizh', supName: 'МОРОЗНА ПОСТАНОВА', supHit: "ЗАМОРОЖЕНО!",
-    head: 'boi/foto/head/morozova.png', photo: 'boi/foto/morozova.jpg', crop: { x: 0, y: 0, s: 1 },
+    head: 'boi/foto/head/morozova.png', real: 'boi/foto/real/morozova.png', photo: 'boi/foto/morozova.jpg', crop: { x: 0, y: 0, s: 1 },
     look: { skin: '#f0bf98', hair: '#d8b56a', hairStyle: 'bob', suit: '#3a3b40', shirt: '#3a3b40', tie: null, pants: '#2a2b30', skirt: '#3a3b40', shoes: '#141015', glasses: false, beard: null }
   },
   {

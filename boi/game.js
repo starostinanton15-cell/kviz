@@ -40,6 +40,7 @@ const GAME = (() => {
     def._photo = null;
     if (def.head) def._photo = await ART.headFromURL(def.head);
     else if (def.photo) { const im = await ART.loadImage(def.photo); if (im) def._photo = ART.headFromImage(im, def.crop); }
+    def._real = def.real ? await ART.loadImage(def.real) : null;   // справжня голова (фото без фону) поверх пікселів
     def._ver = (def._ver || 0) + 1; ART.forget(def.id);
     return def;
   }
@@ -417,6 +418,7 @@ const GAME = (() => {
     g.scale(f.face, 1);
     if (lying) { g.rotate(-Math.PI / 2); g.translate(9, 0); }
     g.drawImage(f.flash > 0 ? ART.tinted(spr, '#ffffff') : spr, -ART.OX, -ART.OY);
+    if (f.def._real && spr._head && !opts.noReal) { const m = g.getTransform(); REAL.push({ im: f.def._real, m: [m.a, m.b, m.c, m.d, m.e, m.f], x: spr._head.x - ART.OX, y: spr._head.y - ART.OY, ang: spr._head.ang, flash: f.flash > 0, cut: false }); }
     if (S.superFx && S.superFx.s === f.s && S.superFx.t < 26 && (S.superFx.t >> 1) % 2) g.drawImage(ART.tinted(spr, '#ffe39a'), -ART.OX, -ART.OY);
     g.restore();
   }
@@ -636,7 +638,8 @@ const GAME = (() => {
     // обличчя, крупно
     const slide = Math.max(0, 12 - t) * 14, fxp = s ? FW - 70 + slide : 70 - slide;
     const hc = headCanvas(f.def);
-    if (hc) { g.save(); g.translate(fxp, 86); if (s) g.scale(-1, 1); g.scale(2, 2); g.drawImage(hc, -Math.floor(hc.width / 2), -Math.floor(hc.height / 2) + 1); g.restore(); }
+    if (f.def._real && hc) { const m = g.getTransform(); REAL.push({ im: f.def._real, m: [m.a, m.b, m.c, m.d, m.e, m.f], x: fxp, y: 86 + 38, ang: 0, flip: !!s, w: 68, cut: true, clip: [y0, bh] }); }
+    else if (hc) { g.save(); g.translate(fxp, 86); if (s) g.scale(-1, 1); g.scale(2, 2); g.drawImage(hc, -Math.floor(hc.width / 2), -Math.floor(hc.height / 2) + 1); g.restore(); }
     else { const spr = ART.sprite(f.def, 'sel', 0); g.save(); g.translate(fxp, 86); if (s) g.scale(-1, 1); g.scale(3, 3); g.drawImage(spr, -(ART.OX + 2), -(ART.OY - 60)); g.restore(); }
     g.restore();
     g.fillStyle = PCOL[s]; g.fillRect(0, y0, FW, 2); g.fillRect(0, y0 + bh - 2, FW, 2);
@@ -680,6 +683,7 @@ const GAME = (() => {
   }
   function setRes(w, h) { if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; g.imageSmoothingEnabled = false; fit(); } }
   function draw() {
+    REAL.length = 0;
     const fight = S.ph === 'fight';
     setRes(fight ? FW : W, fight ? FH : H);
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -730,8 +734,28 @@ const GAME = (() => {
     }
     dg.restore(); TXT.length = 0;
   }
+  // справжні голови малюються вже в повній роздільності екрана
+  const REAL = [];
+  function drawReal() {
+    const sc = disp.width / cv.width, cutOn = S.superFx && S.superFx.t < 50;
+    for (const r of REAL) {
+      if (!r.cut && cutOn && S.ph === 'fight') continue;
+      const m = r.m; dg.save();
+      dg.setTransform(sc * m[0], sc * m[1], sc * m[2], sc * m[3], sc * m[4], sc * m[5]);
+      if (r.clip) { dg.beginPath(); dg.rect(-1e4, r.clip[0], 2e4, r.clip[1]); dg.clip(); }
+      dg.translate(r.x, r.y); if (r.ang) dg.rotate(r.ang); if (r.flip) dg.scale(-1, 1);
+      const w = r.w || 35, h = w * r.im.height / r.im.width;
+      dg.imageSmoothingEnabled = true; dg.imageSmoothingQuality = 'high';
+      // темна обвідка, як у пікселів
+      dg.shadowColor = 'rgba(20,16,21,.95)'; dg.shadowBlur = 0;
+      dg.shadowOffsetX = 0; dg.shadowOffsetY = 0; dg.shadowBlur = 1.5 * sc;
+      if (r.flash) dg.filter = 'brightness(2.2)';
+      dg.drawImage(r.im, -w / 2, -h + 1, w, h);
+      dg.restore();
+    }
+  }
   function present() {
-    presentPix(); drawTexts();
+    presentPix(); drawReal(); drawTexts();
   }
   function presentPix() {
     const dw = disp.width, dh = disp.height, K = Math.max(1, Math.ceil(dw / cv.width));

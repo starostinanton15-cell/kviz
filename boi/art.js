@@ -199,10 +199,12 @@ const ART = (() => {
     }
     // шия, голова
     capsule(b, sh[0] + 1, sh[1], neckTop[0] + 1, neckTop[1], 2.2, mul(skin, .9), PT.neck);
-    drawHead(b, L, head[0], head[1], P_.face, def._photo);
+    if (!def._real) drawHead(b, L, head[0], head[1], P_.face, def._photo);
     // передня рука
     arm(sh[0] + 2, sh[1] + 2, P_.sF, P_.fF, sleeve, PT.armF);
-    return finish(b);
+    const out = finish(b);
+    out._head = { x: OX + head[0] + 1, y: OY + head[1] + 11, ang: rad(P_.lean || 0) };  // низ голови — для справжнього фото поверх
+    return out;
   }
 
   const cache = new Map();
