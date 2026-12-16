@@ -603,6 +603,20 @@ const GAME = (() => {
     }
   }
   // суперудар: спалах, затемнення і смуга з обличчям бійця та назвою прийому (як у класичних файтингах)
+  // піксельна голова з фото — для кат-сцени (з темним контуром)
+  function headCanvas(def) {
+    const h = def._photo; if (!h) return null;
+    if (h._cv) return h._cv;
+    const W = h.width + 2, H = h.height + 2, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const cg = c.getContext('2d'), id = cg.createImageData(W, H), d = id.data;
+    const at = (x, y) => x >= 0 && y >= 0 && x < h.width && y < h.height && h.px[y * h.width + x];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const p = at(x - 1, y - 1), i = (y * W + x) * 4;
+      if (p) { d[i] = p[0]; d[i + 1] = p[1]; d[i + 2] = p[2]; d[i + 3] = 255; }
+      else if (at(x - 2, y - 1) || at(x, y - 1) || at(x - 1, y - 2) || at(x - 1, y)) { d[i] = 20; d[i + 1] = 16; d[i + 2] = 21; d[i + 3] = 255; }
+    }
+    cg.putImageData(id, 0, 0); return (h._cv = c);
+  }
   function drawCutIn() {
     const fx = S.superFx; if (!fx || fx.t >= 50) return;
     const f = S.F[fx.s], t = fx.t, s = fx.s;
@@ -620,10 +634,10 @@ const GAME = (() => {
       for (let y = y0; y < y0 + bh; y++) g.fillRect(Math.round(x + (y - y0) * .5), y, i % 3 ? 6 : 3, 1);
     }
     // обличчя, крупно
-    const spr = ART.sprite(f.def, 'sel', 0), sc = 3, slide = Math.max(0, 12 - t) * 14;
-    const fxp = s ? FW - 70 + slide : 70 - slide;
-    g.save(); g.translate(fxp, 86); if (s) g.scale(-1, 1); g.scale(sc, sc);
-    g.drawImage(spr, -(ART.OX + 2), -(ART.OY - 60)); g.restore();
+    const slide = Math.max(0, 12 - t) * 14, fxp = s ? FW - 70 + slide : 70 - slide;
+    const hc = headCanvas(f.def);
+    if (hc) { g.save(); g.translate(fxp, 86); if (s) g.scale(-1, 1); g.scale(2, 2); g.drawImage(hc, -Math.floor(hc.width / 2), -Math.floor(hc.height / 2) + 1); g.restore(); }
+    else { const spr = ART.sprite(f.def, 'sel', 0); g.save(); g.translate(fxp, 86); if (s) g.scale(-1, 1); g.scale(3, 3); g.drawImage(spr, -(ART.OX + 2), -(ART.OY - 60)); g.restore(); }
     g.restore();
     g.fillStyle = PCOL[s]; g.fillRect(0, y0, FW, 2); g.fillRect(0, y0 + bh - 2, FW, 2);
     // назва прийому
