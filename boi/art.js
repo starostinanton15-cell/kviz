@@ -88,11 +88,20 @@ const ART = (() => {
   // частини
   const PT = { armB: 1, legB: 2, hairB: 3, torso: 4, legF: 5, skirt: 6, neck: 7, face: 8, hair: 9, armF: 10, hand: 11, photo: 12, det: 13 };
 
-  function drawHead(b, L, hx, hy, face, photo) {
+  function drawHead(b, L, hx, hy, face, photo, lean = 4) {
     if (photo) {
+      // голова з фото: сидить на шиї (підборіддя трохи на комірі) і нахиляється разом з тілом
       const w = photo.width, h = photo.height, data = photo.px;
-      const x0 = Math.round(OX + hx - w / 2 + 1), y0 = Math.round(OY + hy + 11 - h);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = data[y * w + x]; if (c) put(b, x0 + x, y0 + y, c, PT.photo); }
+      const a = rad((lean - 4) * .85), ca = Math.cos(a), sa = Math.sin(a);
+      const px0 = OX + hx + 1, py0 = OY + hy + 13;          // точка обертання — низ голови (шия)
+      const R = Math.ceil(Math.hypot(w, h)) + 1;
+      for (let dy = -R; dy <= 2; dy++) for (let dx = -R; dx <= R; dx++) {
+        // зворотне обертання: де цей піксель був у вихідній голові
+        const sx = ca * dx + sa * dy, sy = -sa * dx + ca * dy;
+        const ix = Math.floor(sx + w / 2), iy = Math.floor(sy + h);
+        if (ix < 0 || iy < 0 || ix >= w || iy >= h) continue;
+        const c = data[iy * w + ix]; if (c) put(b, Math.round(px0 + dx), Math.round(py0 + dy), c, PT.photo);
+      }
       return;
     }
     const skin = hex(L.skin), hair = hex(L.hair), st = L.hairStyle || 'short';
@@ -199,7 +208,7 @@ const ART = (() => {
     }
     // шия, голова
     capsule(b, sh[0] + 1, sh[1], neckTop[0] + 1, neckTop[1], 2.2, mul(skin, .9), PT.neck);
-    drawHead(b, L, head[0], head[1], P_.face, def._photo);
+    drawHead(b, L, head[0], head[1], P_.face, def._photo, P_.lean);
     // передня рука
     arm(sh[0] + 2, sh[1] + 2, P_.sF, P_.fF, sleeve, PT.armF);
     const out = finish(b);
