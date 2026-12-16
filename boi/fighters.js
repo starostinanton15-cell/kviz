@@ -5,8 +5,10 @@
      id     — латиницею, без пробілів
      name   — ім'я на екрані (коротко, до ~12 літер)
      tag    — підпис під іменем на екрані вибору
-     sup    — суперудар: papka | kava | moneta | molotok | kalk | zvit
+     sup    — суперудар (предмет): konst | kodeks | papka | kava | moneta | molotok | kalk | zvit |
+              godynnyk | snizh | terezy | bandura | gavel | telefon | ruchka
      supName— як суперудар називається на екрані
+     supHit — напис, коли суперудар влучив (за замовч. «ПОСТАНОВЛЕНО!»)
      look   — одяг і кольори (#rrggbb): skin, hair, hairStyle (short|slick|bun|bob|long|curly|bald),
               suit (піджак; null = без піджака), shirt, tie (null = без краватки), pants, skirt (null = штани),
               shoes, glasses (true/false), beard (колір або null)
@@ -24,40 +26,95 @@ window.BOI_CONFIG = {
 };
 
 window.BOI_FIGHTERS = [
+  // Команда АО «Креденс» (імена, посади й фото — з credence.com.ua/team)
   {
     id: 'farynnyk', name: 'ФАРИННИК', tag: 'Засновник. Старший партнер',
-    sup: 'konst', supName: 'КОНСТИТУЦІЯ УКРАЇНИ',
+    sup: 'konst', supName: 'КОНСТИТУЦІЯ УКРАЇНИ', supHit: 'ПОСТАНОВЛЕНО!',
     photo: 'boi/foto/farynnyk.jpg', crop: { x: 0, y: 0, s: 1 },
     look: { skin: '#e0a98a', hair: '#c9c6c0', hairStyle: 'short', suit: '#1f2740', shirt: '#f1eee8', tie: '#5a2a5e', pants: '#1a2136', shoes: '#120e0b', glasses: false, beard: null }
   },
   {
-    id: 'advokat', name: 'АДВОКАТ', tag: 'Захист без права на помилку',
-    sup: 'papka', supName: 'КЛОПОТАННЯ',
-    look: { skin: '#e2a982', hair: '#2a1c14', hairStyle: 'slick', suit: '#26324f', shirt: '#ebe6da', tie: '#a3302a', pants: '#1d2438', shoes: '#16100d', glasses: false, beard: null }
+    id: 'trekke', name: 'ТРЕККЕ', tag: 'Керуючий партнер',
+    sup: 'godynnyk', supName: 'ДЕДЛАЙН ДЛЯ ВСІХ', supHit: "ЧАС ВИЙШОВ!",
+    photo: 'boi/foto/trekke.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { skin: '#e0a582', hair: '#4a3324', hairStyle: 'short', suit: '#56709e', shirt: '#f1eee8', tie: null, pants: '#2e3b5a', shoes: '#120e0b', glasses: false, beard: '#5a4636' }
   },
   {
-    id: 'buhgalterka', name: 'БУХГАЛТЕРКА', tag: 'Сальдо завжди на її боці',
-    sup: 'kalk', supName: 'КВАРТАЛЬНИЙ ЗВІТ',
-    look: { skin: '#f0bf98', hair: '#7a3a1e', hairStyle: 'bun', suit: '#6b2338', shirt: '#f3ece2', tie: null, pants: '#2b2230', skirt: '#2b2230', shoes: '#1c1214', glasses: true, beard: null }
+    id: 'hubskyi', name: 'ГУБСЬКИЙ', tag: 'Старший партнер',
+    sup: 'gavel', supName: 'ОСТАТОЧНЕ РІШЕННЯ', supHit: "ОСТАТОЧНО!",
+    photo: 'boi/foto/hubskyi.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { skin: '#e6b08e', hair: '#1c1512', hairStyle: 'short', suit: '#23252c', shirt: '#f1eee8', tie: null, pants: '#1c1e24', shoes: '#120e0b', glasses: false, beard: null }
   },
   {
-    id: 'partner', name: 'ПАРТНЕР', tag: 'Тридцять років практики',
-    sup: 'moneta', supName: 'ГОНОРАР',
-    look: { skin: '#d99c78', hair: '#b9b4ad', hairStyle: 'short', suit: '#34363b', shirt: '#e9e4d8', tie: '#c9a046', pants: '#26282c', shoes: '#120e0b', glasses: false, beard: '#a7a29a' }
+    id: 'pohoretskyi', name: 'ПОГОРЕЦЬКИЙ', tag: 'Радник. Адвокат',
+    sup: 'terezy', supName: 'ТЕРЕЗИ ФЕМІДИ', supHit: "ЗВАЖЕНО!",
+    photo: 'boi/foto/pohoretskyi.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { skin: '#e0a98a', hair: '#b9a99a', hairStyle: 'bald', suit: '#1f2d55', shirt: '#f1eee8', tie: '#8a1f2a', pants: '#1a2444', shoes: '#120e0b', glasses: false, beard: null }
   },
   {
-    id: 'stazher', name: 'СТАЖЕР', tag: 'Кава, копії, перемога',
-    sup: 'kava', supName: 'ПОДВІЙНЕ ЕСПРЕСО',
-    look: { skin: '#e8b38c', hair: '#3b2a1a', hairStyle: 'curly', suit: null, shirt: '#9fc0d8', tie: '#2c4566', pants: '#3a3f4a', shoes: '#4a2f1f', glasses: false, beard: null }
+    id: 'humeniuk', name: 'ГУМЕНЮК', tag: 'Радник',
+    sup: 'papka', supName: 'ПРАВОВИЙ ВИСНОВОК', supHit: "ОБҐРУНТОВАНО!",
+    photo: 'boi/foto/humeniuk.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { skin: '#e0a98a', hair: '#c9c6c0', hairStyle: 'bald', suit: '#1b1c22', shirt: '#f1eee8', tie: '#2c4c9a', pants: '#17181d', shoes: '#120e0b', glasses: false, beard: null }
   },
   {
-    id: 'suddia', name: 'ПОМІЧНИЦЯ', tag: 'Знає, де кожен документ',
-    sup: 'zvit', supName: 'ВХІДНА КОРЕСПОНДЕНЦІЯ',
-    look: { skin: '#e9b48f', hair: '#1c1512', hairStyle: 'long', suit: '#2f4a44', shirt: '#efe8dc', tie: null, pants: '#22302d', shoes: '#14100e', glasses: false, beard: null }
+    id: 'morozova', name: 'МОРОЗОВА', tag: 'Адвокат',
+    sup: 'snizh', supName: 'МОРОЗНА ПОСТАНОВА', supHit: "ЗАМОРОЖЕНО!",
+    photo: 'boi/foto/morozova.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { skin: '#f0bf98', hair: '#d8b56a', hairStyle: 'bob', suit: '#3a3b40', shirt: '#3a3b40', tie: null, pants: '#2a2b30', skirt: '#3a3b40', shoes: '#141015', glasses: false, beard: null }
   },
   {
-    id: 'notarius', name: 'НОТАРІУС', tag: 'Печатка ставиться один раз',
-    sup: 'molotok', supName: 'ПЕЧАТКА',
-    look: { skin: '#d7a07c', hair: '#4a3324', hairStyle: 'bald', suit: '#4a3a2c', shirt: '#e6dfcf', tie: '#2b4a33', pants: '#2c241d', shoes: '#140f0b', glasses: true, beard: null }
+    id: 'bandurka', name: 'БАНДУРКА', tag: 'Адвокат',
+    sup: 'bandura', supName: 'ДУМА ПРО ПЕРЕМОГУ', supHit: "ЗІГРАНО!",
+    photo: 'boi/foto/bandurka.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { skin: '#f0bf98', hair: '#4a3324', hairStyle: 'short', suit: '#22356e', shirt: '#c9d6ea', tie: '#2a3560', pants: '#1d2b55', shoes: '#120e0b', glasses: false, beard: null }
+  },
+  {
+    id: 'naumenko', name: 'НАУМЕНКО', tag: 'Адвокат',
+    sup: 'kodeks', supName: 'ЦИВІЛЬНИЙ КОДЕКС', supHit: "ЗА КОДЕКСОМ!",
+    photo: 'boi/foto/naumenko.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { skin: '#f0c4a4', hair: '#1c1512', hairStyle: 'long', suit: '#1b1b1f', shirt: '#f6f3ee', tie: '#141015', pants: '#1b1b1f', shoes: '#141015', glasses: false, beard: null }
+  },
+  {
+    id: 'morhunova', name: 'МОРГУНОВА', tag: 'Адвокат',
+    sup: 'kava', supName: 'КАВА ПЕРЕД ЗАСІДАННЯМ', supHit: "ПІДБАДЬОРЕНО!",
+    photo: 'boi/foto/morhunova.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { skin: '#f0c4a4', hair: '#6b4a32', hairStyle: 'long', suit: '#9fb7d6', shirt: '#dfe8f3', tie: null, pants: '#8ea7c8', shoes: '#d8d0c0', glasses: false, beard: null }
+  },
+  {
+    id: 'kykot', name: 'КИКОТЬ', tag: 'Адвокат',
+    sup: 'molotok', supName: 'ПЕЧАТКА «ЗАДОВОЛЕНО»', supHit: "ЗАДОВОЛЕНО!",
+    photo: 'boi/foto/kykot.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { skin: '#f0c4a4', hair: '#6a4a34', hairStyle: 'long', suit: '#8a8a86', shirt: '#2a2a2e', tie: null, pants: '#2a2a2e', shoes: '#141015', glasses: false, beard: null }
+  },
+  {
+    id: 'karelina', name: 'КАРЕЛІНА', tag: 'Адвокат',
+    sup: 'zvit', supName: 'ПОЗОВНА ЗАЯВА', supHit: "ПОЗОВ ПОДАНО!",
+    photo: 'boi/foto/karelina.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { skin: '#f0c4a4', hair: '#2a1c14', hairStyle: 'long', suit: '#ece9e2', shirt: '#2a2a2e', tie: null, pants: '#2a2a2e', shoes: '#141015', glasses: false, beard: null }
+  },
+  {
+    id: 'fanshtein', name: 'ФАНШТЕЙН', tag: 'Адвокат',
+    sup: 'kalk', supName: 'РОЗРАХУНОК ЗБИТКІВ', supHit: "ПОРАХОВАНО!",
+    photo: 'boi/foto/fanshtein.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { skin: '#f0bf98', hair: '#c9a46a', hairStyle: 'long', suit: null, shirt: '#f4f1ea', tie: null, pants: '#1b1b1f', shoes: '#141015', glasses: false, beard: null }
+  },
+  {
+    id: 'osipova', name: 'ОСІПОВА', tag: 'Юрист',
+    sup: 'telefon', supName: 'ТЕРМІНОВИЙ ДЗВІНОК', supHit: "НА ЗВ'ЯЗКУ!",
+    photo: 'boi/foto/osipova.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { skin: '#f0c4a4', hair: '#e3cfa0', hairStyle: 'long', suit: '#efe6d6', shirt: '#f6f1e6', tie: null, pants: '#e6dccb', shoes: '#d8d0c0', glasses: false, beard: null }
+  },
+  {
+    id: 'horbatok', name: 'ГОРБАТОК', tag: 'Адвокат',
+    sup: 'moneta', supName: 'СТЯГНЕННЯ БОРГУ', supHit: "СТЯГНУТО!",
+    photo: 'boi/foto/horbatok.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { skin: '#f0c4a4', hair: '#d8b56a', hairStyle: 'long', suit: null, shirt: '#f6f3ee', tie: null, pants: '#2b3550', shoes: '#141015', glasses: false, beard: null }
+  },
+  {
+    id: 'zaporozhchenko', name: 'ЗАПОРОЖЧЕНКО', tag: 'Юрист',
+    sup: 'ruchka', supName: 'ПІДПИС ПІД ДОГОВОРОМ', supHit: "ПІДПИСАНО!",
+    photo: 'boi/foto/zaporozhchenko.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { skin: '#f0c4a4', hair: '#7a5a3a', hairStyle: 'short', suit: '#2b3552', shirt: '#f1eee8', tie: null, pants: '#232c45', shoes: '#120e0b', glasses: false, beard: null }
   }
 ];

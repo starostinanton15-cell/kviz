@@ -135,6 +135,15 @@ const GAME = (() => {
     super: { s: 12, a: 0, r: 16 }
   };
   const SUPER = { dmg: 18, kb: 3.6, stun: 26, m: 0, sup: true };
+  // кольори вибуху від суперудару — під предмет
+  const SUPCOL = {
+    konst: ['#f1ead8', '#ffffff', '#24448a', '#f2c94c'], kodeks: ['#f1ead8', '#ffffff', '#a8282c', '#f2c94c'],
+    snizh: ['#ffffff', '#9fd6ff', '#5aa8e8', '#e8f6ff'], godynnyk: ['#d8402f', '#f6f1e4', '#f2c94c', '#ffffff'],
+    terezy: ['#f2c94c', '#ffe9a0', '#ffffff', '#b8892c'], bandura: ['#f2c94c', '#f6ecd0', '#d09050', '#ffffff'],
+    gavel: ['#c88a52', '#f2c94c', '#ffffff', '#7a4424'], telefon: ['#7fc8e8', '#eaf8ff', '#7ee07a', '#ffffff'],
+    ruchka: ['#2f5fd8', '#1d2b55', '#ffffff', '#f2c94c'], kava: ['#b07a48', '#f1ece2', '#cfd6dd', '#ffffff'],
+    moneta: ['#f2c94c', '#ffe08a', '#c9a046', '#ffffff'], molotok: ['#c0392f', '#ffffff', '#f2c94c', '#a9adb3']
+  };
   function mkF(s, def) {
     return { s, def, x: s ? 305 : 175, y: 0, vx: 0, vy: 0, face: s ? -1 : 1, hp: C.hp, lag: C.hp, meter: 0, st: 'idle', t: 0, hitDone: false, stun: 0, bst: 0, combo: 0, flash: 0, airAtk: false, projOut: false };
   }
@@ -228,7 +237,7 @@ const GAME = (() => {
       a.combo = d.st === 'hit' ? a.combo + 1 : 1;
       const dmg = Math.round(A.dmg * Math.max(.5, 1 - .12 * (a.combo - 1)));
       d.hp -= dmg; setSt(d, A.sup ? 'down' : 'hit'); d.stun = A.stun; d.vx = dir * A.kb; if (d.y < 0) d.vy = -2.4; d.flash = 3;
-      if (A.sup) { d.vy = -4.6; d.y = Math.min(d.y, -1); d.flash = 8; S.flash = 5; S.pop = { text: 'ПОСТАНОВЛЕНО!', t: 0, s: a.s }; burst(hx, hy, 46, a.def.sup === 'konst' ? ['#f1ead8', '#ffffff', '#24448a', '#f2c94c'] : ['#fff1b8', '#f2c94c', '#ffffff', PCOL[a.s]], 3.6); }
+      if (A.sup) { d.vy = -4.6; d.y = Math.min(d.y, -1); d.flash = 8; S.flash = 5; S.pop = { text: a.def.supHit || 'ПОСТАНОВЛЕНО!', t: 0, s: a.s }; burst(hx, hy, 46, SUPCOL[a.def.sup] || ['#fff1b8', '#f2c94c', '#ffffff', PCOL[a.s]], 3.6); }
       a.meter = Math.min(100, a.meter + A.m); d.meter = Math.min(100, d.meter + A.m * .6);
       spark(hx, hy, dmg >= 9 ? 'big' : 'hit'); S.hitstop = A.sup ? 16 : dmg >= 9 ? 7 : 5; S.shake = A.sup ? 7 : dmg >= 9 ? 3 : 1.5;
       if (!A.sup) burst(hx, hy, dmg >= 9 ? 10 : 6, ['#fff6cf', '#f2a33a'], 1.6);
@@ -525,7 +534,7 @@ const GAME = (() => {
     dither(.48);
     ART.txt(g, 'ОБЕРІТЬ БІЙЦЯ', 240, 8, { size: 3, align: 'center', bands: GOLD, outline: 2, shadow: 1 });
     const n = roster.length, cols = COLS(), rows = Math.ceil(n / cols), cw = 42, ch = 44, gap = 4;
-    const gw = cols * cw + (cols - 1) * gap, x0 = Math.round(240 - gw / 2), y0 = Math.max(40, 150 - Math.round((rows * ch + (rows - 1) * gap) / 2) - 20);
+    const gw = cols * cw + (cols - 1) * gap, x0 = Math.round(240 - gw / 2), y0 = Math.max(n > 12 ? 96 : 40, 150 - Math.round((rows * ch + (rows - 1) * gap) / 2) - 20);
     roster.forEach((d, i) => {
       const cx = x0 + (i % cols) * (cw + gap), cy = y0 + Math.floor(i / cols) * (ch + gap);
       g.fillStyle = '#141015'; g.fillRect(cx - 1, cy - 1, cw + 2, ch + 2);

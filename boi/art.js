@@ -390,7 +390,31 @@ const ART = (() => {
     kalk: { pal: { k: '#141015', B: '#3a3f48', L: '#b6cfa4', l: '#7d9a70', w: '#e1ddd4', o: '#e07a3a' }, rows: [
       'kkkkkkkkkk', 'kBBBBBBBBk', 'kBLLLLLLBk', 'kBLlllLLBk', 'kBBBBBBBBk', 'kBwBwBwBBk', 'kBBBBBBBBk', 'kBwBwBwBok', 'kBBBBBBBBk', 'kBwBwBwBok', 'kBBBBBBBBk', 'kkkkkkkkkk'] },
     zvit: { pal: { k: '#141015', W: '#f4efe4', w: '#d9d2c3', l: '#8a8478', s: '#b8322c' }, rows: [
-      'kkkkkkkkk..', 'kWWWWWWWkk.', 'kWllllWWWwk', 'kWWWWWWWWwk', 'kWlllllWWwk', 'kWWWWWWWWwk', 'kWllllWWWwk', 'kWWWWWWWWwk', 'kWWWWWsWWwk', 'kkkkkkkkkkk'] }
+      'kkkkkkkkk..', 'kWWWWWWWkk.', 'kWllllWWWwk', 'kWWWWWWWWwk', 'kWlllllWWwk', 'kWWWWWWWWwk', 'kWllllWWWwk', 'kWWWWWWWWwk', 'kWWWWWsWWwk', 'kkkkkkkkkkk'] },
+    // будильник «ДЕДЛАЙН»
+    godynnyk: { pal: { k: '#141015', R: '#d8402f', r: '#8e241e', W: '#f6f1e4', w: '#cfc6b2', G: '#f2c94c' }, rows: [
+      '.kk.......kk.', 'kRRk.....kRRk', 'kRRkkkkkkkRRk', '.kkRRRRRRRkk.', '.kRWWWGWWWRk.', 'kRWWWWkWWWWRk', 'kRWWWWkWWWWRk', 'kRGWWWkkkWGRk', 'kRWWWWWWWWWRk', 'kRWwWWWWWwWRk', '.kRWWWGWWWRk.', '.kkRRRRRRRkk.', '.kr.kkkkk.rk.', 'kk.........kk'] },
+    // сніжинка «МОРОЗНА ПОСТАНОВА»
+    snizh: { pal: { k: '#1a3560', W: '#ffffff', b: '#9fd6ff', B: '#5aa8e8' }, rows: [
+      '......k......', '...k.kWk.k...', '..kWkkWkkWk..', '.k.kWkWkWk.k.', 'kWk.kWbWk.kWk', '.kWWkbBbkWWk.', 'kWWWbBWBbWWWk', '.kWWkbBbkWWk.', 'kWk.kWbWk.kWk', '.k.kWkWkWk.k.', '..kWkkWkkWk..', '...k.kWk.k...', '......k......'] },
+    // терези Феміди
+    terezy: { pal: { k: '#141015', G: '#f2c94c', g: '#b8892c', c: '#8a6420', L: '#ffe9a0' }, rows: [
+      '.......k.......', '......kGk......', '.kkkkkkGkkkkkk.', 'kGGGGGGGGGGGGGk', '.kckkkkGkkkkck.', '.c.c..kGk..c.c.', 'c...c.kGk.c...c', 'c...c.kGk.c...c', 'kLGGk.kGk.kLGGk', 'kGGgk.kGk.kGGgk', '.kgk..kGk..kgk.', '.....kGGGk.....', '....kGGgggk....', '...kkkkkkkkk...'] },
+    // бандура
+    bandura: { pal: { k: '#141015', H: '#8a5a30', h: '#5a3418', B: '#d09050', b: '#a4683a', W: '#f6ecd0', G: '#f2c94c' }, rows: [
+      '...kkk......', '..kHHHk.....', '..kHhHk.....', '..kHhHk.....', '..kHhHkk....', '.kkBBBBBkk..', 'kBBWBWBWBBk.', 'kBWBWBWBWBBk', 'kBBWBWBWBWBk', 'kBWBWBWBWBBk', 'kBBWBWBWBWBk', 'kbBBBGGBBBbk', '.kbbbbbbbbk.', '..kkkkkkkk..'] },
+    // Цивільний кодекс (червоний, золотий параграф)
+    kodeks: { pal: { k: '#141015', R: '#a8282c', r: '#6e1519', h: '#d0534a', G: '#f2c94c', W: '#f1ead8' }, rows: [
+      'kkkkkkkkkkkkkk.', 'khhhhhhhhhhhhkW', 'kRRRRRGGGRRRRkW', 'kRRRRGRRRRRRRkW', 'kRRRRRGGRRRRRkW', 'kRRRRGRRGRRRRkW', 'kRRRRRGGRRRRRkW', 'kRRRRRRRGRRRRkW', 'kRRRRGGGRRRRRkW', 'kRRRRRRRRRRRRkW', 'kRGGGGGGGGGGRkW', 'krrrrrrrrrrrrkW', 'kkkkkkkkkkkkkkk'] },
+    // суддівський молоток
+    gavel: { pal: { k: '#141015', H: '#7a4424', h: '#a8683a', G: '#f2c94c', s: '#c88a52' }, rows: [
+      '.kkkkkk........', 'khhhhhHk.......', 'kGGGGGGk.......', 'khhhhhHkkkkkkkk', 'khhhhhHssssssHk', 'khhhhhHkkkkkkkk', 'kGGGGGGk.......', 'kHHHHHHk.......', '.kkkkkk........'] },
+    // смартфон, що дзвонить
+    telefon: { pal: { k: '#141015', D: '#2a2c33', L: '#7fc8e8', l: '#4f9ac0', W: '#eaf8ff', G: '#7ee07a' }, rows: [
+      '.kkkkkkkk.', 'kDDDkkDDDk', 'kDLLLLLLDk', 'kDLWWWWLDk', 'kDLLLLLLDk', 'kDLlWWlLDk', 'kDLLLLLLDk', 'kDLGGGGLDk', 'kDLGWWGLDk', 'kDLGGGGLDk', 'kDLLLLLLDk', 'kDDDkkDDDk', '.kkkkkkkk.'] },
+    // перо для підпису
+    ruchka: { pal: { k: '#141015', B: '#1d2b55', b: '#2f4688', h: '#4f6cc0', G: '#f2c94c', S: '#d7dbe2', s: '#9aa1ad', I: '#2f5fd8' }, rows: [
+      '.kkkkkkkkkkk......', 'kbhhhhhhhGGkkk....', 'kbBBBBBBBGGkSSkk..', 'kbBBBBBBBGGkSsSkkk', 'kBBBBBBBBGGkSSkkI.', '.kkkkkkkkkkkkk....'] }
   };
   const mcache = {};
   function mapSprite(name) {
@@ -415,10 +439,29 @@ const ART = (() => {
     const bob = Math.round(Math.sin(t * .4) * 1);
     // лінії швидкості
     for (let i = 0; i < 5; i++) { const ly = Math.round(y - 6 * sc / 2 + i * 3 * sc / 2), lx = Math.round(x - dir * (s.width * sc / 2 + 3 + ((t * 2 + i * 5) % 14))); g.fillStyle = i % 2 ? 'rgba(255,241,184,.85)' : 'rgba(242,201,76,.7)'; g.fillRect(dir > 0 ? lx - 10 : lx, ly, 10, 1); }
-    g.save(); g.translate(Math.round(x), Math.round(y + bob)); if (dir < 0) g.scale(-1, 1); g.scale(sc, sc);
+    // свій характер польоту в кожного предмета
+    let ox = 0, ang = 0, by = bob;
+    if (type === 'godynnyk' || type === 'telefon') ox = (Math.floor(t / 2) % 2 ? 1 : -1);
+    if (type === 'snizh') ang = Math.floor(t / 3) * Math.PI / 8;
+    if (type === 'gavel') ang = Math.floor(t / 2) * Math.PI / 4;
+    if (type === 'terezy') ang = Math.sin(t * .25) * .35;
+    if (type === 'ruchka') by = 0;
+    // сліди за предметом
+    if (type === 'bandura') for (let i = 0; i < 3; i++) { const k = (t + i * 7) % 21, nx = Math.round(x - dir * (10 + k * 1.6) * sc / 2), ny = Math.round(y - 4 * sc - k * .7 + (i - 1) * 6); note(g, nx, ny, i % 2 ? '#f6ecd0' : '#f2c94c'); }
+    if (type === 'ruchka') for (let i = 0; i < 4; i++) { const k = (t + i * 5) % 20; g.fillStyle = i % 2 ? '#2f5fd8' : '#1d2b55'; g.fillRect(Math.round(x - dir * (12 + k * 1.8) * sc / 2), Math.round(y + 2 + k * .5), 2, 2); }
+    if ((type === 'godynnyk' || type === 'telefon') && Math.floor(t / 4) % 2) {
+      g.fillStyle = type === 'telefon' ? '#7fc8e8' : '#fff1b8'; const r = s.width * sc / 2 + 3;
+      for (const sx of [-1, 1]) { g.fillRect(Math.round(x + sx * r), Math.round(y - 5), 1, 4); g.fillRect(Math.round(x + sx * (r + 3)), Math.round(y - 7), 1, 7); }
+    }
+    if (type === 'snizh') for (let i = 0; i < 5; i++) { const k = (t * 1.3 + i * 9) % 30; g.fillStyle = i % 2 ? '#ffffff' : '#9fd6ff'; g.fillRect(Math.round(x - dir * (8 + k * 1.5) * sc / 2), Math.round(y + Math.sin(i * 2 + t * .2) * 8), i % 3 ? 1 : 2, i % 3 ? 1 : 2); }
+    g.save(); g.translate(Math.round(x + ox), Math.round(y + by)); if (dir < 0) g.scale(-1, 1); g.scale(sc, sc); if (ang) g.rotate(ang);
     // легке «перекидання» предмета
-    const tilt = [0, 0, 1, 0][Math.floor(t / 4) % 4];
+    const tilt = ang ? 0 : [0, 0, 1, 0][Math.floor(t / 4) % 4];
     g.drawImage(s, -Math.floor(s.width / 2), -Math.floor(s.height / 2) - tilt); g.restore();
+  }
+  function note(g, x, y, c) {
+    g.fillStyle = '#141015'; g.fillRect(x - 1, y + 2, 5, 4); g.fillRect(x + 2, y - 4, 3, 8);
+    g.fillStyle = c; g.fillRect(x, y + 3, 3, 2); g.fillRect(x + 3, y - 3, 1, 7); g.fillRect(x + 4, y - 3, 2, 1);
   }
 
   /* ---------- сцена «Зала засідань» ---------- */

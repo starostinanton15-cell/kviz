@@ -9,7 +9,7 @@ const EDITOR = (() => {
   const setH = v => localStorage.setItem(LS_HIDDEN, JSON.stringify(v));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  const SUPERS = [['konst', 'Конституція України'], ['papka', 'Папка з документами'], ['kalk', 'Калькулятор'], ['moneta', 'Монети'], ['kava', 'Кава'], ['zvit', 'Стос паперів'], ['molotok', 'Печатка']];
+  const SUPERS = [['konst', 'Конституція України'], ['papka', 'Папка з документами'], ['kalk', 'Калькулятор'], ['moneta', 'Монети'], ['kava', 'Кава'], ['zvit', 'Стос паперів'], ['molotok', 'Печатка'], ['kodeks', 'Цивільний кодекс'], ['godynnyk', 'Будильник'], ['snizh', 'Сніжинка'], ['terezy', 'Терези'], ['bandura', 'Бандура'], ['gavel', 'Суддівський молоток'], ['telefon', 'Телефон'], ['ruchka', 'Перо']];
   const SW = {
     suit: ['#26324f', '#34363b', '#1a1a1e', '#6b2338', '#2f4a44', '#4a3a2c', '#8a7a62', '#5a3a6b', '#9c2b2b', '#c9c2b2', null],
     shirt: ['#ebe6da', '#f3ece2', '#9fc0d8', '#d8c6e0', '#e8c9c2', '#2a2a2e'],
@@ -222,7 +222,7 @@ const EDITOR = (() => {
   function animate() { cancelAnimationFrame(previewT); const step = () => { if (!document.body.classList.contains('ed')) return; drawPrev(); previewT = requestAnimationFrame(step); }; previewT = requestAnimationFrame(step); }
 
   function pack() {
-    const o = { id: cur.id || ('g' + Date.now().toString(36)), name: (cur.name || 'БОЄЦЬ').trim().toUpperCase(), tag: cur.tag || '', sup: cur.sup, supName: (cur.supName || 'СУПЕРУДАР').toUpperCase(), look: cur.look };
+    const o = { id: cur.id || ('g' + Date.now().toString(36)), name: (cur.name || 'БОЄЦЬ').trim().toUpperCase(), tag: cur.tag || '', sup: cur.sup, supName: (cur.supName || 'СУПЕРУДАР').toUpperCase(), supHit: cur.supHit, look: cur.look };
     if (head) o.head = ART.headToURL(head); else if (cur.head) o.head = cur.head;
     return o;
   }
