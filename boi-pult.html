@@ -12,12 +12,12 @@
 :root{--pc:#f2c14e;--pd:#8a5f14;--ink:#141015;--bg:#1d1b21}
 body.p2{--pc:#7fc8e8;--pd:#245a78}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:#ece6d8;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body{font-family:'Tiny5',monospace;display:flex;flex-direction:column;
+html,body{margin:0;height:100%;height:100dvh;background:var(--bg);color:#ece6d8;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{font-family:'Tiny5',monospace;display:flex;flex-direction:column;position:fixed;inset:0;
   background-image:linear-gradient(45deg,rgba(255,255,255,.018) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.018) 75%),linear-gradient(45deg,rgba(255,255,255,.018) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.018) 75%);
   background-size:8px 8px;background-position:0 0,4px 4px;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.top{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#141015;border-bottom:4px solid var(--pd)}
+.top{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#141015;border-bottom:4px solid var(--pd)}
 .tag{background:var(--pc);color:var(--ink);padding:4px 8px 3px;font-size:16px;box-shadow:0 0 0 2px var(--ink)}
 .who{flex:1;min-width:0}
 .who b{display:block;font-weight:normal;font-size:20px;color:var(--pc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.04em}
@@ -28,14 +28,14 @@ body{font-family:'Tiny5',monospace;display:flex;flex-direction:column;
 .bar.m i{background:var(--pc)}
 .bar.m.full i{animation:blink .25s steps(2) infinite}
 @keyframes blink{50%{background:#fff}}
-.msg{text-align:center;font-size:15px;padding:8px 12px;color:#c9c3b4;min-height:34px;letter-spacing:.03em}
+.msg{text-align:center;font-size:15px;padding:6px 12px;color:#c9c3b4;letter-spacing:.03em}
 .msg em{font-style:normal;color:var(--pc)}
-.pad{flex:1;display:flex;align-items:center;justify-content:space-between;padding:6px 14px 14px;gap:14px}
-.dpad{position:relative;width:min(44vw,70vh,300px);aspect-ratio:1}
+.pad{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:space-between;padding:6px 14px 16px;gap:14px}
+.dpad{position:relative;width:min(44vw,62dvh,300px);aspect-ratio:1}
 .dpad .k{position:absolute;width:36%;height:36%}
 .dpad .u{left:32%;top:0}.dpad .d{left:32%;bottom:0}.dpad .l{left:0;top:32%}.dpad .r{right:0;top:32%}
 .dpad .c{position:absolute;left:32%;top:32%;width:36%;height:36%;background:#2b2730;box-shadow:0 0 0 3px var(--ink)}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(44vw,72vh,300px)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(44vw,62dvh,300px)}
 .k{background:#2b2730;border:0;color:#ece6d8;font:inherit;display:flex;align-items:center;justify-content:center;flex-direction:column;
   box-shadow:0 0 0 3px var(--ink),inset 0 4px 0 #3d3843,inset 0 -5px 0 #1a171d;font-size:15px;letter-spacing:.04em}
 .btns .k{aspect-ratio:1;font-size:17px}
@@ -79,7 +79,7 @@ body{font-family:'Tiny5',monospace;display:flex;flex-direction:column;
 <div class="net" id="net"></div>
 <div class="ov" id="ov"><h1>ПОЗОВ</h1><p id="ovT">Пульт гравця. Тримай телефон горизонтально, двома руками.</p><button id="go">ГРАТИ</button></div>
 <script src="lib/mqtt.min.js"></script>
-<script src="boi/net.js?v=1"></script>
+<script src="boi/net.js?v=2"></script>
 <script>
 (() => {
   const q = new URLSearchParams(location.search);
@@ -127,6 +127,8 @@ body{font-family:'Tiny5',monospace;display:flex;flex-direction:column;
   setInterval(() => net.pub(T + '/p', { t: 'h', p: P, id: myId, b: bits }), 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) join(); else setPressed(new Set()); });
 
+  // браузер іноді прокручує сторінку під адресний рядок — тримаємо її на місці
+  const pin = () => window.scrollTo(0, 0); addEventListener('resize', pin); addEventListener('orientationchange', () => setTimeout(pin, 300));
   $('go').onclick = async () => {
     $('ov').classList.add('hide');
     try { await document.documentElement.requestFullscreen(); } catch (e) {}

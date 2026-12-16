@@ -124,8 +124,8 @@ const GAME = (() => {
 
   /* ---------- бій ---------- */
   const ATK = {
-    punch: { s: 4, a: 3, r: 9, dmg: 6, box: [8, -54, 22, 12], kb: 2.4, stun: 14, m: 8 },
-    kick: { s: 7, a: 4, r: 13, dmg: 9, box: [6, -38, 30, 14], kb: 3.4, stun: 18, m: 10 },
+    punch: { s: 4, a: 3, r: 9, dmg: 6, box: [6, -56, 28, 16], kb: 2.4, stun: 14, m: 8 },
+    kick: { s: 7, a: 4, r: 13, dmg: 9, box: [4, -40, 36, 18], kb: 3.4, stun: 18, m: 10 },
     apunch: { s: 3, a: 6, r: 6, dmg: 6, box: [8, -52, 20, 14], kb: 2.2, stun: 14, m: 7 },
     akick: { s: 4, a: 7, r: 8, dmg: 8, box: [4, -34, 28, 16], kb: 3, stun: 16, m: 9 },
     super: { s: 12, a: 0, r: 16 }
@@ -201,7 +201,7 @@ const GAME = (() => {
     S.proj.push({ o: f.s, x: f.x + f.face * 18, y: -44, vx: f.face * 4.4, type: f.def.sup || 'papka', t: 0 });
   }
   const overlap = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
-  const hurt = f => [f.x - 10, f.y - 66, 20, f.st === 'ko' ? 0 : 66];
+  const hurt = f => [f.x - 11, f.y - 66, 22, f.st === 'ko' ? 0 : 66];
   function tryHit(a, d) {
     const A = ATK[a.st]; if (!A || !A.a || a.hitDone) return;
     if (a.t < A.s || a.t >= A.s + A.a) return;
@@ -266,8 +266,11 @@ const GAME = (() => {
     // розштовхування
     const dx = B.x - A.x;
     if (Math.abs(dx) < 20 && Math.abs(A.y - B.y) < 40 && A.st !== 'ko' && B.st !== 'ko') {
-      const push = (20 - Math.abs(dx)) / 2 * (dx >= 0 ? 1 : -1);
-      A.x -= push; B.x += push;
+      // впритул: той, хто йде на суперника, просто зупиняється (не штовхає його назад)
+      const sg = dx >= 0 ? 1 : -1, ov = 20 - Math.abs(dx);
+      const aIn = A.vx * sg > 0.1, bIn = -B.vx * sg > 0.1;
+      const pa = aIn && !bIn ? 1 : bIn && !aIn ? 0 : .5;
+      A.x -= ov * pa * sg; B.x += ov * (1 - pa) * sg;
       if (A.x < 18) { B.x += 18 - A.x; A.x = 18; } if (B.x > W - 18) { A.x -= B.x - (W - 18); B.x = W - 18; }
       if (B.x < 18) { A.x += 18 - B.x; B.x = 18; } if (A.x > W - 18) { B.x -= A.x - (W - 18); A.x = W - 18; }
     }
@@ -488,7 +491,7 @@ const GAME = (() => {
       const a = Math.floor(Math.random() * roster.length); let b = Math.floor(Math.random() * roster.length); if (roster.length > 1 && b === a) b = (a + 1) % roster.length;
       titleDemo = [Object.assign(mkF(0, roster[a]), { x: 206 }), Object.assign(mkF(1, roster[b]), { x: 274 })];
     }
-    dither(.42);
+    dither(.28);
     titleDemo.forEach(f => drawFighter(f));
     const bob = Math.round(Math.sin(S.t / 30) * 1);
     ART.txt(g, C.title, 240, 52 + bob, { size: 8, align: 'center', bands: GOLD, outline: 2, shadow: 3, scolor: '#3a2410' });
@@ -504,7 +507,7 @@ const GAME = (() => {
     return ART.sprite(def, 'sel', 0);
   }
   function drawSelect() {
-    dither(.62);
+    dither(.48);
     ART.txt(g, 'ОБЕРІТЬ БІЙЦЯ', 240, 8, { size: 3, align: 'center', bands: GOLD, outline: 2, shadow: 1 });
     const n = roster.length, cols = COLS(), rows = Math.ceil(n / cols), cw = 42, ch = 44, gap = 4;
     const gw = cols * cw + (cols - 1) * gap, x0 = Math.round(240 - gw / 2), y0 = Math.max(40, 150 - Math.round((rows * ch + (rows - 1) * gap) / 2) - 20);
@@ -561,7 +564,7 @@ const GAME = (() => {
   }
   function drawResult() {
     const w = S.result.w, f = S.F[w], l = S.F[1 - w];
-    dither(.55);
+    dither(.4);
     ART.txt(g, 'ВЕРДИКТ', 240, 18, { size: 4, align: 'center', bands: GOLD, outline: 2, shadow: 2, scolor: '#3a2410' });
     const wf = Object.assign({}, f, { x: 240, y: 0, st: 'win', face: 1 });
     g.save(); g.translate(240, GY); g.scale(2, 2); g.translate(-240, -GY); drawFighter(wf); g.restore();
@@ -616,10 +619,14 @@ const GAME = (() => {
 
   /* ---------- масштаб і цикл ---------- */
   function fit() {
-    const w = cv.width, h = cv.height, k = Math.min(innerWidth / w, innerHeight / h);
-    const kk = k >= 2 ? Math.floor(k) : k; // ціле збільшення, якщо влазить — пікселі однакові
-    cv.style.width = Math.round(w * kk) + 'px'; cv.style.height = Math.round(h * kk) + 'px';
+    // рахуємо в справжніх пікселях екрана (з урахуванням масштабу Windows 125%/150%),
+    // щоб кожен піксель гри був однаковим квадратом — інакше дрібні літери «ламаються»
+    const w = cv.width, h = cv.height, dpr = window.devicePixelRatio || 1;
+    const k = Math.floor(Math.min(innerWidth * dpr / w, innerHeight * dpr / h));
+    const css = k >= 1 ? k / dpr : Math.min(innerWidth / w, innerHeight / h);
+    cv.style.width = (w * css) + 'px'; cv.style.height = (h * css) + 'px';
   }
+  setInterval(() => { if (fit._d !== devicePixelRatio) { fit._d = devicePixelRatio; fit(); } }, 1000);
   addEventListener('resize', fit);
   let acc = 0, lastT = 0;
   function loop(ts) {

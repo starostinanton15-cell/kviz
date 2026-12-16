@@ -419,13 +419,13 @@ const ART = (() => {
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d'), id = g.createImageData(W, H), d = new Uint32Array(id.data.buffer);
     const C = {}; const col = (n, h) => C[n] = hex(h);
-    col('ink', '#141015'); col('w0', '#1d1f24'); col('w1', '#25282e'); col('w2', '#2e3138'); col('w3', '#3a3e46');
-    col('wd0', '#2a1710'); col('wd1', '#3e2418'); col('wd2', '#563322'); col('wd3', '#714630'); col('wd4', '#8c5c3c');
-    col('g0', '#6e4f1c'); col('g1', '#9c7530'); col('g2', '#c9a046'); col('g3', '#ecd07a');
-    col('sk0', '#0b1226'); col('sk1', '#13203d'); col('sk2', '#1e3156'); col('bl0', '#0f1424'); col('bl1', '#18213a');
-    col('lit', '#f2c86a'); col('lit2', '#c78f45'); col('fl0', '#2b190f'); col('fl1', '#3f2416'); col('fl2', '#55321f'); col('fl3', '#6b412a');
-    col('tr0', '#0f2419'); col('tr1', '#1a3a28'); col('tr2', '#2a5638'); col('tr3', '#3f7a4c');
-    col('lea', '#4a1f22'); col('lea2', '#6a2c2c'); col('lamp', '#2f6a4c'); col('lamp2', '#4f9a6c'); col('glow', '#f5e2a0');
+    col('ink', '#141015'); col('w0', '#2c2f3a'); col('w1', '#363a48'); col('w2', '#424859'); col('w3', '#535a6e');
+    col('wd0', '#3a2013'); col('wd1', '#58321d'); col('wd2', '#764526'); col('wd3', '#965c35'); col('wd4', '#b87a48');
+    col('g0', '#8a6420'); col('g1', '#bf9238'); col('g2', '#e6bb52'); col('g3', '#ffe08a');
+    col('sk0', '#13234a'); col('sk1', '#1f3a70'); col('sk2', '#30559a'); col('bl0', '#141c36'); col('bl1', '#1f2b4e');
+    col('lit', '#ffd978'); col('lit2', '#e8a34e'); col('fl0', '#3c2314'); col('fl1', '#58321d'); col('fl2', '#784628'); col('fl3', '#935a34');
+    col('tr0', '#12301f'); col('tr1', '#1f5034'); col('tr2', '#2f7445'); col('tr3', '#4a9e5c');
+    col('lea', '#7a2228'); col('lea2', '#a3322f'); col('lamp', '#2f6a4c'); col('lamp2', '#4f9a6c'); col('glow', '#f5e2a0');
     const set = (x, y, k) => { if (x >= 0 && y >= 0 && x < W && y < H) d[y * W + x] = pack(k[0], k[1], k[2]); };
     const rect = (x, y, w, h, k) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) set(i, j, k); };
     const dg = (x, y, w, h, a, b, fn) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) set(i, j, fn(i, j) > bay(i, j) ? b : a); };
@@ -516,7 +516,7 @@ const ART = (() => {
     // віньєтка
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const u = (x - 240) / 240, v = (y - 135) / 160, r = u * u * .8 + v * v;
-      if (r - .55 > bay(x, y) * 1.4) { const i = y * W + x; const p = d[i]; d[i] = pack(cl((p & 255) * .62), cl((p >> 8 & 255) * .62), cl((p >> 16 & 255) * .68)); }
+      if (r - .8 > bay(x, y) * 1.6) { const i = y * W + x; const p = d[i]; d[i] = pack(cl((p & 255) * .78), cl((p >> 8 & 255) * .78), cl((p >> 16 & 255) * .82)); }
     }
     g.putImageData(id, 0, 0);
     if (emblem && emblem.complete && emblem.naturalWidth) {
