@@ -92,8 +92,9 @@ const ART = (() => {
     if (photo) {
       // голова з фото: сидить на шиї (підборіддя трохи на комірі) і нахиляється разом з тілом
       const w = photo.width, h = photo.height, data = photo.px;
-      const a = rad((lean - 4) * .85), ca = Math.cos(a), sa = Math.sin(a);
-      const px0 = OX + hx + 1, py0 = OY + hy + 13;          // точка обертання — низ голови (шия)
+      // дрібний нахил піксельної голови дає «розлам» по рядках — тому малі кути не крутимо, а лише зсуваємо
+      const deg = (lean - 4) * .85, a = Math.abs(deg) < 12 ? 0 : rad(deg), ca = Math.cos(a), sa = Math.sin(a);
+      const px0 = OX + hx + 1 + (a ? 0 : Math.round(deg / 6)), py0 = OY + hy + 13;          // точка обертання — низ голови (шия)
       const R = Math.ceil(Math.hypot(w, h)) + 1;
       for (let dy = -R; dy <= 2; dy++) for (let dx = -R; dx <= R; dx++) {
         // зворотне обертання: де цей піксель був у вихідній голові
