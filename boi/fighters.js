@@ -9,7 +9,7 @@
               godynnyk | snizh | terezy | bandura | gavel | telefon | ruchka
      supName— як суперудар називається на екрані
      supHit — напис, коли суперудар влучив (за замовч. «ПОСТАНОВЛЕНО!»)
-     look   — одяг і кольори (#rrggbb): skin, hair, hairStyle (short|slick|bun|bob|long|curly|bald),
+     look   — одяг і кольори (#rrggbb): body ('f' = жіноче тіло), skin, hair, hairStyle (short|slick|bun|bob|long|curly|bald),
               suit (піджак; null = без піджака), shirt, tie (null = без краватки), pants, skirt (null = штани),
               shoes, glasses (true/false), beard (колір або null)
      photo  — (необов'язково) фото обличчя: 'boi/foto/імя.png' (краще PNG без фону) або jpg.
@@ -62,7 +62,7 @@ window.BOI_FIGHTERS = [
     id: 'morozova', name: 'МОРОЗОВА', tag: 'Адвокат',
     sup: 'snizh', supName: 'МОРОЗНА ПОСТАНОВА', supHit: "ЗАМОРОЖЕНО!",
     head: 'boi/foto/head/morozova.png', real: 'boi/foto/real/morozova.png', photo: 'boi/foto/morozova.jpg', crop: { x: 0, y: 0, s: 1 },
-    look: { skin: '#f0bf98', hair: '#d8b56a', hairStyle: 'bob', suit: '#3a3b40', shirt: '#3a3b40', tie: null, pants: '#2a2b30', skirt: '#3a3b40', shoes: '#141015', glasses: false, beard: null }
+    look: { body: 'f', skin: '#f0bf98', hair: '#d8b56a', hairStyle: 'bob', suit: '#3a3b40', shirt: '#3a3b40', tie: null, pants: '#2a2b30', skirt: '#3a3b40', shoes: '#141015', glasses: false, beard: null }
   },
   {
     id: 'bandurka', name: 'БАНДУРКА', tag: 'Адвокат',
@@ -74,43 +74,43 @@ window.BOI_FIGHTERS = [
     id: 'naumenko', name: 'НАУМЕНКО', tag: 'Адвокат',
     sup: 'kodeks', supName: 'ЦИВІЛЬНИЙ КОДЕКС', supHit: "ЗА КОДЕКСОМ!",
     head: 'boi/foto/head/naumenko.png', real: 'boi/foto/real/naumenko.png', photo: 'boi/foto/naumenko.jpg', crop: { x: 0, y: 0, s: 1 },
-    look: { skin: '#f0c4a4', hair: '#1c1512', hairStyle: 'long', suit: '#1b1b1f', shirt: '#f6f3ee', tie: '#141015', pants: '#1b1b1f', shoes: '#141015', glasses: false, beard: null }
+    look: { body: 'f', skin: '#f0c4a4', hair: '#1c1512', hairStyle: 'long', suit: '#1b1b1f', shirt: '#f6f3ee', tie: '#141015', pants: '#1b1b1f', shoes: '#141015', glasses: false, beard: null }
   },
   {
     id: 'morhunova', name: 'МОРГУНОВА', tag: 'Адвокат',
     sup: 'kava', supName: 'КАВА ПЕРЕД ЗАСІДАННЯМ', supHit: "ПІДБАДЬОРЕНО!",
     head: 'boi/foto/head/morhunova.png', real: 'boi/foto/real/morhunova.png', photo: 'boi/foto/morhunova.jpg', crop: { x: 0, y: 0, s: 1 },
-    look: { skin: '#f0c4a4', hair: '#6b4a32', hairStyle: 'long', suit: '#9fb7d6', shirt: '#dfe8f3', tie: null, pants: '#8ea7c8', shoes: '#d8d0c0', glasses: false, beard: null }
+    look: { body: 'f', skin: '#f0c4a4', hair: '#6b4a32', hairStyle: 'long', suit: '#9fb7d6', shirt: '#dfe8f3', tie: null, pants: '#8ea7c8', shoes: '#d8d0c0', glasses: false, beard: null }
   },
   {
     id: 'kykot', name: 'КИКОТЬ', tag: 'Адвокат',
     sup: 'molotok', supName: 'ПЕЧАТКА «ЗАДОВОЛЕНО»', supHit: "ЗАДОВОЛЕНО!",
     head: 'boi/foto/head/kykot.png', real: 'boi/foto/real/kykot.png', photo: 'boi/foto/kykot.jpg', crop: { x: 0, y: 0, s: 1 },
-    look: { skin: '#f0c4a4', hair: '#6a4a34', hairStyle: 'long', suit: '#8a8a86', shirt: '#2a2a2e', tie: null, pants: '#2a2a2e', shoes: '#141015', glasses: false, beard: null }
+    look: { body: 'f', skin: '#f0c4a4', hair: '#6a4a34', hairStyle: 'long', suit: '#8a8a86', shirt: '#2a2a2e', tie: null, pants: '#2a2a2e', shoes: '#141015', glasses: false, beard: null }
   },
   {
     id: 'karelina', name: 'КАРЕЛІНА', tag: 'Адвокат',
     sup: 'zvit', supName: 'ПОЗОВНА ЗАЯВА', supHit: "ПОЗОВ ПОДАНО!",
     head: 'boi/foto/head/karelina.png', real: 'boi/foto/real/karelina.png', photo: 'boi/foto/karelina.jpg', crop: { x: 0, y: 0, s: 1 },
-    look: { skin: '#f0c4a4', hair: '#2a1c14', hairStyle: 'long', suit: '#ece9e2', shirt: '#2a2a2e', tie: null, pants: '#2a2a2e', shoes: '#141015', glasses: false, beard: null }
+    look: { body: 'f', skin: '#f0c4a4', hair: '#2a1c14', hairStyle: 'long', suit: '#ece9e2', shirt: '#2a2a2e', tie: null, pants: '#2a2a2e', shoes: '#141015', glasses: false, beard: null }
   },
   {
     id: 'fanshtein', name: 'ФАНШТЕЙН', tag: 'Адвокат',
     sup: 'kalk', supName: 'РОЗРАХУНОК ЗБИТКІВ', supHit: "ПОРАХОВАНО!",
     head: 'boi/foto/head/fanshtein.png', real: 'boi/foto/real/fanshtein.png', photo: 'boi/foto/fanshtein.jpg', crop: { x: 0, y: 0, s: 1 },
-    look: { skin: '#f0bf98', hair: '#c9a46a', hairStyle: 'long', suit: null, shirt: '#f4f1ea', tie: null, pants: '#1b1b1f', shoes: '#141015', glasses: false, beard: null }
+    look: { body: 'f', skin: '#f0bf98', hair: '#c9a46a', hairStyle: 'long', suit: null, shirt: '#f4f1ea', tie: null, pants: '#1b1b1f', shoes: '#141015', glasses: false, beard: null }
   },
   {
     id: 'osipova', name: 'ОСІПОВА', tag: 'Юрист',
     sup: 'telefon', supName: 'ТЕРМІНОВИЙ ДЗВІНОК', supHit: "НА ЗВ'ЯЗКУ!",
     head: 'boi/foto/head/osipova.png', real: 'boi/foto/real/osipova.png', photo: 'boi/foto/osipova.jpg', crop: { x: 0, y: 0, s: 1 },
-    look: { skin: '#f0c4a4', hair: '#e3cfa0', hairStyle: 'long', suit: '#efe6d6', shirt: '#f6f1e6', tie: null, pants: '#e6dccb', shoes: '#d8d0c0', glasses: false, beard: null }
+    look: { body: 'f', skin: '#f0c4a4', hair: '#e3cfa0', hairStyle: 'long', suit: '#efe6d6', shirt: '#f6f1e6', tie: null, pants: '#e6dccb', shoes: '#d8d0c0', glasses: false, beard: null }
   },
   {
     id: 'horbatok', name: 'ГОРБАТОК', tag: 'Адвокат',
     sup: 'moneta', supName: 'СТЯГНЕННЯ БОРГУ', supHit: "СТЯГНУТО!",
     head: 'boi/foto/head/horbatok.png', real: 'boi/foto/real/horbatok.png', photo: 'boi/foto/horbatok.jpg', crop: { x: 0, y: 0, s: 1 },
-    look: { skin: '#f0c4a4', hair: '#d8b56a', hairStyle: 'long', suit: null, shirt: '#f6f3ee', tie: null, pants: '#2b3550', shoes: '#141015', glasses: false, beard: null }
+    look: { body: 'f', skin: '#f0c4a4', hair: '#d8b56a', hairStyle: 'long', suit: null, shirt: '#f6f3ee', tie: null, pants: '#2b3550', shoes: '#141015', glasses: false, beard: null }
   },
   {
     id: 'zaporozhchenko', name: 'ЗАПОРОЖЧЕНКО', tag: 'Юрист',

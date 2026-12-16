@@ -94,7 +94,8 @@ const ART = (() => {
       const w = photo.width, h = photo.height, data = photo.px;
       // дрібний нахил піксельної голови дає «розлам» по рядках — тому малі кути не крутимо, а лише зсуваємо
       const deg = (lean - 4) * .85, a = Math.abs(deg) < 12 ? 0 : rad(deg), ca = Math.cos(a), sa = Math.sin(a);
-      const px0 = OX + hx + 1 + (a ? 0 : Math.round(deg / 6)), py0 = OY + hy + 13;          // точка обертання — низ голови (шия)
+      // центр голови — над серединою плечей; низ — трохи вище плечей, щоб було видно шию
+      const px0 = OX + hx - 1 + (a ? 0 : Math.round(deg / 6)), py0 = OY + hy + 11;          // точка обертання — низ голови (шия)
       const R = Math.ceil(Math.hypot(w, h)) + 1;
       for (let dy = -R; dy <= 2; dy++) for (let dx = -R; dx <= R; dx++) {
         // зворотне обертання: де цей піксель був у вихідній голові
@@ -150,6 +151,7 @@ const ART = (() => {
     const skin = hex(L.skin), suit = L.suit ? hex(L.suit) : null, shirt = hex(L.shirt || '#e8e4da'), pants = hex(L.pants || '#222'), shoes = hex(L.shoes || '#111');
     const tie = L.tie ? hex(L.tie) : null, skirt = L.skirt ? hex(L.skirt) : null, sleeve = suit || shirt;
     const back = c => mul(c, .72);
+    const FEM = L.body === 'f';   // жіноче тіло: вужчі плечі, талія, стегна, тонші руки й ноги
     // стегно → коліно → щиколотка
     const legExt = (h, k) => 12 * Math.cos(rad(h)) + 11 * Math.cos(rad(k)) + 2.5;
     const hipY = P_.air ? -27 : -Math.max(legExt(P_.hF, P_.kF), legExt(P_.hB, P_.kB)) + P_.hy;
@@ -160,16 +162,17 @@ const ART = (() => {
 
     const leg = (hx, a1, a2, cP, cS, part) => {
       const k = limb(hx, hip[1], a1, 12), an = limb(k[0], k[1], a2, 11);
-      capsule(b, hx, hip[1], k[0], k[1], 3.2, cP, part);
-      capsule(b, k[0], k[1], an[0], an[1], 2.9, (skirt && !P_.air) ? cP : cP, part);
+      capsule(b, hx, hip[1], k[0], k[1], FEM ? 2.9 : 3.2, cP, part);
+      capsule(b, k[0], k[1], an[0], an[1], FEM ? 2.4 : 2.9, cP, part);
       const dir = Math.abs(a2) > 60 ? [Math.sin(rad(a2)) * 0 + 1, 0] : [1, 0];
-      capsule(b, an[0], an[1] + .5, an[0] + 4 * dir[0], an[1] + .5, 1.9, cS, PT.det - 1);
+      if (FEM) { capsule(b, an[0], an[1] + .5, an[0] + 3.5 * dir[0], an[1] + .5, 1.5, cS, PT.det - 1); capsule(b, an[0] - .5, an[1] + 1, an[0] - .5, an[1] + 2.5, .9, cS, PT.det - 1); }
+      else capsule(b, an[0], an[1] + .5, an[0] + 4 * dir[0], an[1] + .5, 1.9, cS, PT.det - 1);
     };
     const arm = (sx, sy, a1, a2, c, part) => {
       const e = limb(sx, sy, a1, 10), w = limb(e[0], e[1], a2, 9);
-      capsule(b, sx, sy, e[0], e[1], 2.7, c, part);
-      capsule(b, e[0], e[1], w[0], w[1], 2.5, c, part);
-      capsule(b, w[0], w[1], w[0], w[1], 2.3, part === PT.armB ? back(skin) : skin, PT.hand);
+      capsule(b, sx, sy, e[0], e[1], FEM ? 2.3 : 2.7, c, part);
+      capsule(b, e[0], e[1], w[0], w[1], FEM ? 2.1 : 2.5, c, part);
+      capsule(b, w[0], w[1], w[0], w[1], FEM ? 2 : 2.3, part === PT.armB ? back(skin) : skin, PT.hand);
     };
 
     // волосся позаду (довге)
@@ -186,8 +189,9 @@ const ART = (() => {
         const dx = x + .5 - OX - hip[0], dy = y + .5 - OY - hip[1];
         const v = dx * ax[0] + dy * ax[1], u = dx * nx[0] + dy * nx[1];
         if (v < -1.5 || v > L_ + .5) continue;
-        const hw = 7 + (Math.max(0, v) / L_) * 1.8;
+        const hw = FEM ? (v < 5 ? 7.4 - v * .46 : v < 11 ? 5.1 : 5.1 + (v - 11) * .11) : 7 + (Math.max(0, v) / L_) * 1.8;
         if (Math.abs(u) > hw) continue;
+        if (FEM && v > 9 && v < 13 && u > hw - 2.2 && !(suit && Math.abs(u - 3.2) < 4.6 - (L_ - v) * .42)) { put(b, x, y, mul(suit || shirt, .82), PT.torso); continue; }
         const vt = L_ - v; let c = suit || shirt;
         if (v < 1.5) c = hex(L.belt || '#1a1512');
         else {
@@ -208,7 +212,7 @@ const ART = (() => {
       }
     }
     // шия, голова
-    capsule(b, sh[0] + 1, sh[1], neckTop[0] + 1, neckTop[1], 2.2, mul(skin, .9), PT.neck);
+    capsule(b, sh[0] + .5, sh[1], neckTop[0] + .5, neckTop[1] - 2, FEM ? 1.8 : 2.4, mul(skin, .9), PT.neck);
     drawHead(b, L, head[0], head[1], P_.face, def._photo, P_.lean);
     // передня рука
     arm(sh[0] + 2, sh[1] + 2, P_.sF, P_.fF, sleeve, PT.armF);
