@@ -40,7 +40,7 @@ const GAME = (() => {
     def._photo = null;
     if (def.head) def._photo = await ART.headFromURL(def.head);
     else if (def.photo) { const im = await ART.loadImage(def.photo); if (im) def._photo = ART.headFromImage(im, def.crop); }
-    def._real = def.real ? await ART.loadImage(def.real) : null;   // справжня голова (фото без фону) поверх пікселів
+    def._real = def.real ? await ART.loadImage(def.real) : null;   // справжнє обличчя (фото без фону) для заставки суперудару
     def._ver = (def._ver || 0) + 1; ART.forget(def.id);
     return def;
   }
@@ -418,7 +418,6 @@ const GAME = (() => {
     g.scale(f.face, 1);
     if (lying) { g.rotate(-Math.PI / 2); g.translate(9, 0); }
     g.drawImage(f.flash > 0 ? ART.tinted(spr, '#ffffff') : spr, -ART.OX, -ART.OY);
-    if (f.def._real && spr._head && !opts.noReal) { const m = g.getTransform(); REAL.push({ im: f.def._real, m: [m.a, m.b, m.c, m.d, m.e, m.f], x: spr._head.x - ART.OX, y: spr._head.y - ART.OY, ang: spr._head.ang, flash: f.flash > 0, cut: false }); }
     if (S.superFx && S.superFx.s === f.s && S.superFx.t < 26 && (S.superFx.t >> 1) % 2) g.drawImage(ART.tinted(spr, '#ffe39a'), -ART.OX, -ART.OY);
     g.restore();
   }

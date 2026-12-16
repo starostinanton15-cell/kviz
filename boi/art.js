@@ -199,7 +199,7 @@ const ART = (() => {
     }
     // шия, голова
     capsule(b, sh[0] + 1, sh[1], neckTop[0] + 1, neckTop[1], 2.2, mul(skin, .9), PT.neck);
-    if (!def._real) drawHead(b, L, head[0], head[1], P_.face, def._photo);
+    drawHead(b, L, head[0], head[1], P_.face, def._photo);
     // передня рука
     arm(sh[0] + 2, sh[1] + 2, P_.sF, P_.fF, sleeve, PT.armF);
     const out = finish(b);
