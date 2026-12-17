@@ -85,7 +85,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b1640;font-family:
     <div id="title" class="g">Звукомір бажань<span class="g">кричіть — і бажання збудеться</span></div>
     <button class="pill gold" id="bPlay">Грати</button>
     <button class="pill blue" id="bSet">Налаштування</button>
-    <div id="menuHint">Пробіл — почати · F — на весь екран</div>
   </div>
   <div class="scr" id="sSet">
     <button class="pill pink back" data-back>Назад</button>
@@ -119,7 +118,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b1640;font-family:
     <div id="res"></div>
   </div>
 </div>
-<div id="fs">F — на весь екран</div>
 <script>
 const $=s=>document.querySelector(s);
 const DEF=['Отримати прибавку до зарплати','Погасити іпотеку','Купити нове авто','Вийти заміж','Одружитися','Полетіти у відпустку','Виграти мільйон','Піти в декрет','Отримати підвищення на роботі','Знайти другу половинку'];
@@ -285,7 +283,6 @@ addEventListener('keydown',e=>{
     else if(cur==='sMenu')$('#bPlay').click();}
   if(e.code==='Escape'&&!document.fullscreenElement){stopRound();show('sMenu');musicOn();}
 });
-$('#fs').onclick=()=>document.documentElement.requestFullscreen();
 applyTheme();
 if(!music.getAttribute('src')){$('#rMus').style.display='none';sound=false}
 </script>
