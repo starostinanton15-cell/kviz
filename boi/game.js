@@ -535,7 +535,7 @@ const GAME = (() => {
     dither(.48);
     ART.txt(g, 'ОБЕРІТЬ БІЙЦЯ', 240, 8, { size: 3, align: 'center', bands: GOLD, outline: 2, shadow: 1 });
     const n = roster.length, cols = COLS(), rows = Math.ceil(n / cols), cw = 42, ch = 44, gap = 4;
-    const gw = cols * cw + (cols - 1) * gap, x0 = Math.round(240 - gw / 2), y0 = Math.max(n > 12 ? 96 : 40, 150 - Math.round((rows * ch + (rows - 1) * gap) / 2) - 20);
+    const gw = cols * cw + (cols - 1) * gap, x0 = Math.round(240 - gw / 2), y0 = Math.max(n > 6 ? 96 : 40, 150 - Math.round((rows * ch + (rows - 1) * gap) / 2) - 20);
     roster.forEach((d, i) => {
       const cx = x0 + (i % cols) * (cw + gap), cy = y0 + Math.floor(i / cols) * (ch + gap);
       g.fillStyle = '#141015'; g.fillRect(cx - 1, cy - 1, cw + 2, ch + 2);

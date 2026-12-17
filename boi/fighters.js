@@ -47,24 +47,6 @@ window.BOI_FIGHTERS = [
     look: { skin: '#e6b08e', hair: '#1c1512', hairStyle: 'short', suit: '#23252c', shirt: '#f1eee8', tie: null, pants: '#1c1e24', shoes: '#120e0b', glasses: false, beard: null }
   },
   {
-    id: 'pohoretskyi', name: 'ПОГОРЕЦЬКИЙ', tag: 'Радник. Адвокат',
-    sup: 'terezy', supName: 'ТЕРЕЗИ ФЕМІДИ', supHit: "ЗВАЖЕНО!",
-    head: 'boi/foto/head/pohoretskyi.png?v=13', real: 'boi/foto/real/pohoretskyi.png?v=13', photo: 'boi/foto/pohoretskyi.jpg', crop: { x: 0, y: 0, s: 1 },
-    look: { skin: '#e0a98a', hair: '#b9a99a', hairStyle: 'bald', suit: '#1f2d55', shirt: '#f1eee8', tie: '#8a1f2a', pants: '#1a2444', shoes: '#120e0b', glasses: false, beard: null }
-  },
-  {
-    id: 'humeniuk', name: 'ГУМЕНЮК', tag: 'Радник',
-    sup: 'papka', supName: 'ПРАВОВИЙ ВИСНОВОК', supHit: "ОБҐРУНТОВАНО!",
-    head: 'boi/foto/head/humeniuk.png?v=13', real: 'boi/foto/real/humeniuk.png?v=13', photo: 'boi/foto/humeniuk.jpg', crop: { x: 0, y: 0, s: 1 },
-    look: { skin: '#e0a98a', hair: '#c9c6c0', hairStyle: 'bald', suit: '#1b1c22', shirt: '#f1eee8', tie: '#2c4c9a', pants: '#17181d', shoes: '#120e0b', glasses: false, beard: null }
-  },
-  {
-    id: 'morozova', name: 'МОРОЗОВА', tag: 'Адвокат',
-    sup: 'snizh', supName: 'МОРОЗНА ПОСТАНОВА', supHit: "ЗАМОРОЖЕНО!",
-    head: 'boi/foto/head/morozova.png?v=13', real: 'boi/foto/real/morozova.png?v=13', photo: 'boi/foto/morozova.jpg', crop: { x: 0, y: 0, s: 1 },
-    look: { body: 'f', skin: '#f0bf98', hair: '#d8b56a', hairStyle: 'bob', suit: '#3a3b40', shirt: '#3a3b40', tie: null, pants: '#2a2b30', skirt: '#3a3b40', shoes: '#141015', glasses: false, beard: null }
-  },
-  {
     id: 'bandurka', name: 'БАНДУРКА', tag: 'Адвокат',
     sup: 'bandura', supName: 'ДУМА ПРО ПЕРЕМОГУ', supHit: "ЗІГРАНО!",
     head: 'boi/foto/head/bandurka.png?v=13', real: 'boi/foto/real/bandurka.png?v=13', photo: 'boi/foto/bandurka.jpg', crop: { x: 0, y: 0, s: 1 },
@@ -101,7 +83,7 @@ window.BOI_FIGHTERS = [
     look: { body: 'f', skin: '#f0bf98', hair: '#c9a46a', hairStyle: 'long', suit: null, shirt: '#f4f1ea', tie: null, pants: '#1b1b1f', shoes: '#141015', glasses: false, beard: null }
   },
   {
-    id: 'osipova', name: 'ОСІПОВА', tag: 'Юрист',
+    id: 'osipova', name: 'ШРАМКО', tag: 'Юрист',
     sup: 'telefon', supName: 'ТЕРМІНОВИЙ ДЗВІНОК', supHit: "НА ЗВ'ЯЗКУ!",
     head: 'boi/foto/head/osipova.png?v=13', real: 'boi/foto/real/osipova.png?v=13', photo: 'boi/foto/osipova.jpg', crop: { x: 0, y: 0, s: 1 },
     look: { body: 'f', skin: '#f0c4a4', hair: '#e3cfa0', hairStyle: 'long', suit: '#efe6d6', shirt: '#f6f1e6', tie: null, pants: '#e6dccb', shoes: '#d8d0c0', glasses: false, beard: null }
