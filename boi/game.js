@@ -476,7 +476,11 @@ const GAME = (() => {
     const cw = cv.width, base = fitSize(a.text, a.size, cw - 16, { outline: 2, shadow: 2 });
     const pop = a.t < 4 ? Math.min(base + 2, fitSize(a.text, base + 4 - a.t, cw - 8, { outline: 2, shadow: 2 })) : base;
     if (a.t > a.dur - 8 && (a.t % 2)) return;
-    ART.txt(g, a.text, cw / 2, Math.round(cv.height * .3) - pop * 3, { size: pop, align: 'center', bands: a.color || GOLD, outline: 2, shadow: 2, scolor: '#141015' });
+    // напис — чітким шрифтом у повній роздільності, на темній смузі (щоб не зливався з гербом і фоном)
+    const ty = Math.round(cv.height * .3) - pop * 3, bh = pop * 7 + 10, grow = Math.min(1, (a.t + 1) / 5);
+    g.fillStyle = 'rgba(12,9,16,.62)'; g.fillRect(0, ty - 5, cw, Math.round(bh * grow));
+    g.fillStyle = 'rgba(242,201,76,.55)'; g.fillRect(0, ty - 5, cw, 1); g.fillRect(0, ty - 5 + Math.round(bh * grow) - 1, cw, 1);
+    ART.txt(g, a.text, cw / 2, ty, { size: pop, align: 'center', bands: a.color || GOLD, outline: 2, shadow: 2, scolor: '#141015', crisp: true, maxW: cw - 40 });
   }
   function dither(alpha = .6) {
     g.fillStyle = `rgba(14,10,16,${alpha})`; g.fillRect(0, 0, W, H);
@@ -676,7 +680,7 @@ const GAME = (() => {
     drawCutIn();
     if (S.pop) {
       const p = S.pop, k = p.t < 3 ? 5 : p.t < 6 ? 4 : 3;
-      if (!(p.t > 60 && p.t % 2)) ART.txt(g, p.text, FW / 2, 58 - k * 3 + (p.t < 6 ? 0 : Math.round(Math.sin(p.t * .5))), { size: fitSize(p.text, k, FW - 8, { outline: 2, shadow: 2 }), align: 'center', bands: ['#ffffff', '#fff1b8', '#f2c94c', '#d08a2e'], outline: 2, shadow: 2, scolor: '#3a2410' });
+      if (!(p.t > 60 && p.t % 2)) ART.txt(g, p.text, FW / 2, 58 - k * 3 + (p.t < 6 ? 0 : Math.round(Math.sin(p.t * .5))), { size: fitSize(p.text, k, FW - 8, { outline: 2, shadow: 2 }), align: 'center', bands: ['#ffffff', '#fff1b8', '#f2c94c', '#d08a2e'], outline: 2, shadow: 2, scolor: '#3a2410', crisp: true, maxW: FW - 12 });
     }
     drawAnn();
   }

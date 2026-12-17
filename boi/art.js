@@ -379,7 +379,7 @@ const ART = (() => {
   function setSink(s) { sink = s; }
   function txt(g, str, x, y, o = {}) {
     o = Object.assign({ size: 1, outline: 1, align: 'left' }, o);
-    if (sink && o.size <= 3) {
+    if (sink && (o.size <= 3 || o.crisp)) {
       const w = txtW(str, o), m = g.getTransform();
       sink.push({ str: String(str), x: x + m.e, y: y + m.f, w, o, a: g.globalAlpha });
       return w;
