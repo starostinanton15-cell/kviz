@@ -138,6 +138,7 @@ const GAME = (() => {
   const SUPER = { dmg: 18, kb: 3.6, stun: 26, m: 0, sup: true };
   // кольори вибуху від суперудару — під предмет
   const SUPCOL = {
+    portfel: ['#f2c94c', '#8e5434', '#ffffff', '#ffe9a0'],
     konst: ['#f1ead8', '#ffffff', '#24448a', '#f2c94c'], kodeks: ['#f1ead8', '#ffffff', '#a8282c', '#f2c94c'],
     snizh: ['#ffffff', '#9fd6ff', '#5aa8e8', '#e8f6ff'], godynnyk: ['#d8402f', '#f6f1e4', '#f2c94c', '#ffffff'],
     terezy: ['#f2c94c', '#ffe9a0', '#ffffff', '#b8892c'], bandura: ['#f2c94c', '#f6ecd0', '#d09050', '#ffffff'],

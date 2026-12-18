@@ -117,5 +117,11 @@ window.BOI_FIGHTERS = [
     sup: 'terezy', supName: 'ТЕРЕЗИ ФЕМІДИ', supHit: "ЗВАЖЕНО!",
     head: 'boi/foto/head/bivalkevych.png?v=21', real: 'boi/foto/real/bivalkevych.png?v=21', photo: 'boi/foto/bivalkevych.jpg', crop: { x: 0, y: 0, s: 1 },
     look: { skin: '#e8b48e', hair: '#5a5552', hairStyle: 'short', suit: null, shirt: '#c9d6ea', tie: null, pants: '#2a2c33', shoes: '#120e0b', glasses: false, beard: null }
+  },
+  {
+    id: 'osychko', name: 'ОСИЧКО', tag: 'Юристка',
+    sup: 'portfel', supName: 'ПОРТФЕЛЬ АРГУМЕНТІВ', supHit: "АРГУМЕНТОВАНО!",
+    head: 'boi/foto/head/osychko.png?v=22', real: 'boi/foto/real/osychko.png?v=22', photo: 'boi/foto/osychko.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { body: 'f', skin: '#f0c0a0', hair: '#2a1d1a', hairStyle: 'long', suit: null, shirt: '#f6f3ee', tie: null, pants: '#1b1b1f', shoes: '#141015', glasses: false, beard: null }
   }
 ];

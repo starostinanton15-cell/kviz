@@ -395,6 +395,9 @@ const ART = (() => {
 
   /* ---------- малі спрайти: суперудари ---------- */
   const MAPS = {
+    // адвокатський портфель
+    portfel: { pal: { k: '#141015', B: '#6a3a22', b: '#4a2614', h: '#8e5434', G: '#f2c94c', g: '#b8892c' }, rows: [
+      '....kkkkk.....', '...kk...kk....', 'kkkkkkkkkkkkkk', 'khhhhhhhhhhhhk', 'kBBBBBBBBBBBBk', 'kBBBBBGGBBBBBk', 'kbbbbbGgbbbbbk', 'kBBBBBBBBBBBBk', 'kBBBBBBBBBBBBk', 'kbbbbbbbbbbbbk', 'kkkkkkkkkkkkkk'] },
     konst: { pal: { k: '#141015', B: '#24448a', b: '#16295a', h: '#3a63b8', G: '#f2c94c', g: '#b8892c', W: '#f1ead8' }, rows: [
       'kkkkkkkkkkkkkk.', 'khhhhhhhhhhhhkW', 'kBBBBBBGBBBBBkW', 'kBBBBBGGGBBBBkW', 'kBBGBBBGBBBGBkW', 'kBBGBBBGBBBGBkW', 'kBBGGBBGBBGGBkW', 'kBBBGGGGGGGBBkW', 'kBBBBBBGBBBBBkW', 'kBBBBBGgGBBBBkW', 'kBGGGGGGGGGGBkW', 'kbbbbbbbbbbbbkW', 'kkkkkkkkkkkkkkk'] },
     papka: { pal: { k: '#141015', Y: '#f2d892', y: '#d8ad5e', d: '#a47838', r: '#b8322c' }, rows: [
