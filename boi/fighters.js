@@ -111,5 +111,11 @@ window.BOI_FIGHTERS = [
     sup: 'snizh', supName: 'НОВОРІЧНА ПОСТАНОВА', supHit: "ЗАМОРОЖЕНО!",
     head: 'boi/foto/head/lozitskyi.png?v=20', real: 'boi/foto/real/lozitskyi.png?v=20', photo: 'boi/foto/lozitskyi.jpg', crop: { x: 0, y: 0, s: 1 },
     look: { skin: '#f0bf98', hair: '#9a6a42', hairStyle: 'short', suit: '#3a3f4a', shirt: '#f4f1ea', tie: null, pants: '#1b1b1f', shoes: '#120e0b', glasses: false, beard: null }
+  },
+  {
+    id: 'bivalkevych', name: 'БІВАЛЬКЕВИЧ', tag: 'Команда Креденс',
+    sup: 'terezy', supName: 'ТЕРЕЗИ ФЕМІДИ', supHit: "ЗВАЖЕНО!",
+    head: 'boi/foto/head/bivalkevych.png?v=21', real: 'boi/foto/real/bivalkevych.png?v=21', photo: 'boi/foto/bivalkevych.jpg', crop: { x: 0, y: 0, s: 1 },
+    look: { skin: '#e8b48e', hair: '#5a5552', hairStyle: 'short', suit: null, shirt: '#c9d6ea', tie: null, pants: '#2a2c33', shoes: '#120e0b', glasses: false, beard: null }
   }
 ];
